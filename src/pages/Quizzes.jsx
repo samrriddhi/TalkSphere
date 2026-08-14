@@ -1,37 +1,350 @@
-import React, { useMemo, useState } from "react";
-import { ArrowRight, Check, RotateCcw, Trophy, X } from "lucide-react";
+import React, { useEffect, useState } from "react";
+import { ArrowRight, Check, RotateCcw, Trophy } from "lucide-react";
 import PageHeader from "../components/PageHeader";
-import { quizQuestions } from "../data/mockData";
+import { api } from "../services/api";
 
 export default function Quizzes({ notify }) {
+  const [quizzes, setQuizzes] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
   const [started, setStarted] = useState(false);
+  const [quiz, setQuiz] = useState(null);
   const [index, setIndex] = useState(0);
   const [answers, setAnswers] = useState([]);
   const [selected, setSelected] = useState(null);
-  const complete = answers.length === quizQuestions.length;
-  const score = useMemo(() => answers.filter((x,i)=>x===quizQuestions[i].answer).length, [answers]);
+  const [result, setResult] = useState(null);
 
-  if (!started) return (
-    <div><PageHeader eyebrow="QUIZZES" title="Test what you know." description="Short challenges that turn learning into active recall." />
-      <div className="quiz-types"><div className="quiz-type active"><div className="feature-icon"><Trophy size={20}/></div><span>MIXED QUIZ</span><h2>French Foundations</h2><p>4 questions covering greetings, vocabulary and basic grammar.</p><div className="quiz-meta">4 questions · ~4 min · +30 XP</div><button className="btn btn-primary" onClick={()=>setStarted(true)}><span>Start quiz</span><ArrowRight size={15}/></button></div>
-      <div className="quiz-type"><span>COMING NEXT</span><h2>Translation Lab</h2><p>Translate phrases from context and build conversational accuracy.</p><div className="quiz-meta">10 questions · ~8 min</div></div>
-      <div className="quiz-type"><span>COMING NEXT</span><h2>Listening Sprint</h2><p>Listen, understand and select the phrase you heard.</p><div className="quiz-meta">8 questions · ~6 min</div></div></div>
-    </div>
-  );
+  // Load quizzes from backend
+  useEffect(() => {
+    const loadQuizzes = async () => {
+      try {
+        setLoading(true);
 
-  if (complete) return (
-    <div className="result-screen panel"><div className="result-icon"><Trophy size={30}/></div><div className="eyebrow">QUIZ COMPLETE</div><h1>{score}/{quizQuestions.length}</h1><h2>{score >= 3 ? "Excellent work." : "Keep practicing."}</h2><p>You answered {score} questions correctly and earned +30 XP.</p><button className="btn btn-primary" onClick={()=>{setStarted(false);setAnswers([]);setIndex(0);setSelected(null)}}><RotateCcw size={15}/><span>Try again</span></button></div>
-  );
+        const data = await api.getQuizzes();
 
-  const q = quizQuestions[index];
-  const choose = (i) => setSelected(i);
-  const submit = () => {
-    if (selected === null) return;
-    setAnswers([...answers, selected]);
-    setSelected(null);
-    if (index < quizQuestions.length - 1) setIndex(index + 1);
-    else notify?.("Quiz result saved locally.");
+        const list = Array.isArray(data)
+          ? data
+          : data.quizzes || [];
+
+        setQuizzes(list);
+      } catch (err) {
+        console.error("Failed to load quizzes:", err);
+        setError(err.message || "Failed to load quizzes.");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    loadQuizzes();
+  }, []);
+
+  const startQuiz = async (quizId) => {
+    try {
+      const data = await api.getQuizById(quizId);
+
+      const selectedQuiz = data.quiz || data;
+
+      setQuiz(selectedQuiz);
+      setIndex(0);
+      setAnswers([]);
+      setSelected(null);
+      setResult(null);
+      setStarted(true);
+    } catch (err) {
+      console.error("Failed to load quiz:", err);
+      notify?.(err.message || "Could not start quiz.", "error");
+    }
   };
 
-  return <div><div className="quiz-top"><div><div className="eyebrow">QUESTION {index+1} / {quizQuestions.length}</div><h1>French Foundations</h1></div><span>+30 XP</span></div><div className="quiz-progress"><div style={{width:`${((index)/quizQuestions.length)*100}%`}}/></div><div className="question-card panel"><h2>{q.question}</h2><div className="option-list">{q.options.map((o,i)=><button key={o} onClick={()=>choose(i)} className={selected===i?"selected":""}><span className="option-letter">{String.fromCharCode(65+i)}</span>{o}{selected===i && <Check size={17}/>}</button>)}</div><button className="btn btn-primary" disabled={selected===null} onClick={submit}><span>{index === quizQuestions.length-1 ? "Finish quiz" : "Check answer"}</span><ArrowRight size={15}/></button></div></div>;
+  const choose = (answerIndex) => {
+    setSelected(answerIndex);
+  };
+
+  const submit = async () => {
+    if (selected === null || !quiz) return;
+
+    const newAnswers = [...answers, selected];
+
+    setAnswers(newAnswers);
+    setSelected(null);
+
+    if (index < quiz.questions.length - 1) {
+      setIndex(index + 1);
+      return;
+    }
+
+    // Quiz finished
+    try {
+      const response = await api.submitQuiz(
+        quiz._id || quiz.id,
+        newAnswers
+      );
+
+      setResult(response);
+
+      notify?.("Quiz result saved successfully.");
+    } catch (err) {
+      console.error("Failed to submit quiz:", err);
+
+      // Still show local result if backend submission fails
+      const correct = quiz.questions.filter(
+        (question, i) =>
+          newAnswers[i] === question.answer
+      ).length;
+
+      setResult({
+        score: correct,
+        total: quiz.questions.length
+      });
+
+      notify?.(
+        "Quiz completed, but the result could not be saved.",
+        "error"
+      );
+    }
+  };
+
+  const resetQuiz = () => {
+    setStarted(false);
+    setQuiz(null);
+    setIndex(0);
+    setAnswers([]);
+    setSelected(null);
+    setResult(null);
+  };
+
+  // Loading
+  if (loading) {
+    return (
+      <div>
+        <PageHeader
+          eyebrow="QUIZZES"
+          title="Test what you know."
+          description="Short challenges that turn learning into active recall."
+        />
+
+        <div className="panel">
+          <p>Loading quizzes...</p>
+        </div>
+      </div>
+    );
+  }
+
+  // Backend error
+  if (error) {
+    return (
+      <div>
+        <PageHeader
+          eyebrow="QUIZZES"
+          title="Test what you know."
+          description="Short challenges that turn learning into active recall."
+        />
+
+        <div className="panel">
+          <h2>Unable to load quizzes</h2>
+          <p>{error}</p>
+        </div>
+      </div>
+    );
+  }
+
+  // Quiz result
+  if (result && quiz) {
+    const score =
+      result.score ??
+      result.correct ??
+      0;
+
+    const total =
+      result.total ??
+      quiz.questions.length;
+
+    return (
+      <div className="result-screen panel">
+        <div className="result-icon">
+          <Trophy size={30} />
+        </div>
+
+        <div className="eyebrow">
+          QUIZ COMPLETE
+        </div>
+
+        <h1>
+          {score}/{total}
+        </h1>
+
+        <h2>
+          {score >= total * 0.75
+            ? "Excellent work."
+            : "Keep practicing."}
+        </h2>
+
+        <p>
+          You answered {score} questions correctly.
+        </p>
+
+        {result.xpEarned !== undefined && (
+          <p>
+            XP earned: +{result.xpEarned}
+          </p>
+        )}
+
+        <button
+          className="btn btn-primary"
+          onClick={resetQuiz}
+        >
+          <RotateCcw size={15} />
+          <span>Back to quizzes</span>
+        </button>
+      </div>
+    );
+  }
+
+  // Quiz questions
+  if (started && quiz) {
+    const question = quiz.questions[index];
+
+    return (
+      <div>
+        <div className="quiz-top">
+          <div>
+            <div className="eyebrow">
+              QUESTION {index + 1} / {quiz.questions.length}
+            </div>
+
+            <h1>
+              {quiz.title}
+            </h1>
+          </div>
+
+          {quiz.xp && (
+            <span>
+              +{quiz.xp} XP
+            </span>
+          )}
+        </div>
+
+        <div className="quiz-progress">
+          <div
+            style={{
+              width: `${
+                (index / quiz.questions.length) * 100
+              }%`
+            }}
+          />
+        </div>
+
+        <div className="question-card panel">
+          <h2>
+            {question.question}
+          </h2>
+
+          <div className="option-list">
+            {question.options.map((option, i) => (
+              <button
+                key={i}
+                onClick={() => choose(i)}
+                className={
+                  selected === i
+                    ? "selected"
+                    : ""
+                }
+              >
+                <span className="option-letter">
+                  {String.fromCharCode(65 + i)}
+                </span>
+
+                {option}
+
+                {selected === i && (
+                  <Check size={17} />
+                )}
+              </button>
+            ))}
+          </div>
+
+          <button
+            className="btn btn-primary"
+            disabled={selected === null}
+            onClick={submit}
+          >
+            <span>
+              {index === quiz.questions.length - 1
+                ? "Finish quiz"
+                : "Check answer"}
+            </span>
+
+            <ArrowRight size={15} />
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  // Quiz library
+  return (
+    <div>
+      <PageHeader
+        eyebrow="QUIZZES"
+        title="Test what you know."
+        description="Short challenges that turn learning into active recall."
+      />
+
+      <div className="quiz-types">
+        {quizzes.map((item) => (
+          <div
+            className="quiz-type active"
+            key={item._id || item.id}
+          >
+            <div className="feature-icon">
+              <Trophy size={20} />
+            </div>
+
+            <span>
+              {item.level || "QUIZ"}
+            </span>
+
+            <h2>
+              {item.title}
+            </h2>
+
+            <p>
+              {item.description ||
+                "Test your language skills with this quiz."}
+            </p>
+
+            <div className="quiz-meta">
+              {item.questions?.length || 0} questions
+              {item.duration
+                ? ` · ~${item.duration} min`
+                : ""}
+              {item.xp
+                ? ` · +${item.xp} XP`
+                : ""}
+            </div>
+
+            <button
+              className="btn btn-primary"
+              onClick={() =>
+                startQuiz(item._id || item.id)
+              }
+            >
+              <span>Start quiz</span>
+              <ArrowRight size={15} />
+            </button>
+          </div>
+        ))}
+      </div>
+
+      {quizzes.length === 0 && (
+        <div className="panel">
+          <h2>No quizzes available</h2>
+          <p>
+            No quizzes have been added to the database yet.
+          </p>
+        </div>
+      )}
+    </div>
+  );
 }

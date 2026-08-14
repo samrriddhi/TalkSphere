@@ -1,21 +1,14 @@
-import React, { createContext, useContext, useMemo, useState } from "react";
+import React, {
+  createContext,
+  useContext,
+  useEffect,
+  useMemo,
+  useState
+} from "react";
+
+import { api } from "../services/api";
 
 const AuthContext = createContext(null);
-
-const demoUser = {
-  name: "Alex Morgan",
-  username: "alex",
-  email: "demo@talksphere.com",
-  nativeLanguage: "English",
-  learningLanguage: "French",
-  xp: 740,
-  level: 4,
-  streak: 7,
-  lessonsCompleted: 12,
-  vocabularyLearned: 186,
-  quizAccuracy: 92,
-  vrSessions: 8
-};
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(() => {
@@ -27,50 +20,133 @@ export function AuthProvider({ children }) {
     }
   });
 
-  const login = (email, password) => {
-    if (!email || !password) throw new Error("Enter your email and password.");
-    const next = { ...demoUser, email };
-    localStorage.setItem("talksphere_user", JSON.stringify(next));
-    setUser(next);
-    return next;
+  const [loading, setLoading] = useState(true);
+
+  // Restore logged-in user when the app starts
+  useEffect(() => {
+    const restoreUser = async () => {
+      const token = localStorage.getItem("token");
+
+      if (!token) {
+        setLoading(false);
+        return;
+      }
+
+      try {
+        const data = await api.getCurrentUser();
+
+        setUser(data.user);
+
+        localStorage.setItem(
+          "talksphere_user",
+          JSON.stringify(data.user)
+        );
+      } catch (error) {
+        localStorage.removeItem("token");
+        localStorage.removeItem("talksphere_user");
+        setUser(null);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    restoreUser();
+  }, []);
+
+  // REAL BACKEND LOGIN
+  const login = async (email, password) => {
+    if (!email || !password) {
+      throw new Error(
+        "Enter your email and password."
+      );
+    }
+
+    const data = await api.login({
+      email,
+      password
+    });
+
+    // Save JWT
+    localStorage.setItem("token", data.token);
+
+    // Save user
+    localStorage.setItem(
+      "talksphere_user",
+      JSON.stringify(data.user)
+    );
+
+    setUser(data.user);
+
+    return data.user;
   };
 
-  const register = (data) => {
-    const next = {
-      ...demoUser,
-      name: data.name,
-      username: data.username,
-      email: data.email,
-      nativeLanguage: data.nativeLanguage,
-      learningLanguage: data.learningLanguage,
-      xp: 0,
-      level: 1,
-      streak: 0,
-      lessonsCompleted: 0,
-      vocabularyLearned: 0,
-      quizAccuracy: 0,
-      vrSessions: 0
-    };
-    localStorage.setItem("talksphere_user", JSON.stringify(next));
-    setUser(next);
-    return next;
+  // REAL BACKEND REGISTER
+  const register = async (data) => {
+    const response = await api.register(data);
+
+    // If backend registration returns a token,
+    // log the user in immediately.
+    if (response.token) {
+      localStorage.setItem(
+        "token",
+        response.token
+      );
+    }
+
+    if (response.user) {
+      localStorage.setItem(
+        "talksphere_user",
+        JSON.stringify(response.user)
+      );
+
+      setUser(response.user);
+    }
+
+    return response.user;
   };
 
   const updateUser = (patch) => {
     setUser((current) => {
-      const next = { ...current, ...patch };
-      localStorage.setItem("talksphere_user", JSON.stringify(next));
+      if (!current) return current;
+
+      const next = {
+        ...current,
+        ...patch
+      };
+
+      localStorage.setItem(
+        "talksphere_user",
+        JSON.stringify(next)
+      );
+
       return next;
     });
   };
 
   const logout = () => {
+    localStorage.removeItem("token");
     localStorage.removeItem("talksphere_user");
+
     setUser(null);
   };
 
-  const value = useMemo(() => ({ user, login, register, logout, updateUser }), [user]);
-  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+  const value = useMemo(
+    () => ({
+      user,
+      loading,
+      login,
+      register,
+      logout,
+      updateUser
+    }),
+    [user, loading]
+  );
+
+  return (
+    <AuthContext.Provider value={value}>
+      {children}
+    </AuthContext.Provider>
+  );
 }
 
 export function useAuth() {

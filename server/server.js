@@ -6,6 +6,9 @@ require("dotenv").config();
 const authRoutes = require("./routes/authRoutes");
 const userRoutes = require("./routes/userRoutes");
 const lessonRoutes = require("./routes/lessonRoutes");
+const progressRoutes = require("./routes/progressRoutes");
+const quizRoutes = require("./routes/quizRoutes");
+
 const app = express();
 
 app.use(cors());
@@ -14,6 +17,8 @@ app.use(express.json());
 app.use("/api/auth", authRoutes);
 app.use("/api/users", userRoutes);
 app.use("/api/lessons", lessonRoutes);
+app.use("/api/progress", progressRoutes);
+app.use("/api/quizzes", quizRoutes);
 
 app.get("/", (req, res) => {
     res.json({

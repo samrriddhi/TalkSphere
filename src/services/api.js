@@ -48,5 +48,18 @@ export const api = {
     request("/lessons"),
 
   getLessonById: (id) =>
-    request(`/lessons/${id}`)
+    request(`/lessons/${id}`),
+
+  // Quizzes
+  getQuizzes: () =>
+    request("/quizzes"),
+
+  getQuizById: (id) =>
+    request(`/quizzes/${id}`),
+
+  submitQuiz: (id, answers) =>
+    request(`/quizzes/${id}/submit`, {
+      method: "POST",
+      body: JSON.stringify({ answers })
+    })
 };

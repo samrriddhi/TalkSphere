@@ -10,16 +10,19 @@ export default function Login({ notify }) {
   const { login } = useAuth();
   const navigate = useNavigate();
 
-  const submit = (e) => {
-    e.preventDefault();
-    try {
-      login(email, password);
-      notify?.("Welcome back to TalkSphere.");
-      navigate("/app");
-    } catch (error) {
-      notify?.(error.message, "error");
-    }
-  };
+  const submit = async (e) => {
+  e.preventDefault();
+
+  try {
+    await login(email, password);
+
+    notify?.("Welcome back to TalkSphere.");
+
+    navigate("/app");
+  } catch (error) {
+    notify?.(error.message, "error");
+  }
+};
 
   return (
     <div className="auth-page">
