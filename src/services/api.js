@@ -1,17 +1,52 @@
-// Frontend-only API boundary.
-// The backend can be connected here later without changing page components.
-const API_BASE = import.meta.env.VITE_API_URL || "http://localhost:5000/api";
+const API_BASE =
+  import.meta.env.VITE_API_URL || "http://localhost:5000/api";
 
 async function request(path, options = {}) {
+  const token = localStorage.getItem("token");
+
   const response = await fetch(`${API_BASE}${path}`, {
-    headers: { "Content-Type": "application/json", ...(options.headers || {}) },
-    ...options
+    ...options,
+    headers: {
+      "Content-Type": "application/json",
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      ...(options.headers || {})
+    }
   });
-  if (!response.ok) throw new Error(`Request failed: ${response.status}`);
-  return response.json();
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(data.message || `Request failed: ${response.status}`);
+  }
+
+  return data;
 }
 
 export const api = {
   baseURL: API_BASE,
-  request
+
+  request,
+
+  // Authentication
+  register: (userData) =>
+    request("/auth/register", {
+      method: "POST",
+      body: JSON.stringify(userData)
+    }),
+
+  login: (credentials) =>
+    request("/auth/login", {
+      method: "POST",
+      body: JSON.stringify(credentials)
+    }),
+
+  getCurrentUser: () =>
+    request("/users/me"),
+
+  // Lessons
+  getLessons: () =>
+    request("/lessons"),
+
+  getLessonById: (id) =>
+    request(`/lessons/${id}`)
 };

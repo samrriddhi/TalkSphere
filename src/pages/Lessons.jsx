@@ -1,18 +1,127 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { ArrowRight, Clock3, Search } from "lucide-react";
 import { Link } from "react-router-dom";
 import PageHeader from "../components/PageHeader";
-import { lessons } from "../data/mockData";
+import { api } from "../services/api";
 
 export default function Lessons() {
   const [level, setLevel] = useState("All");
   const [query, setQuery] = useState("");
-  const filtered = lessons.filter(l => (level === "All" || l.level === level) && l.title.toLowerCase().includes(query.toLowerCase()));
+
+  const [lessons, setLessons] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    const fetchLessons = async () => {
+      try {
+        const data = await api.getLessons();
+        setLessons(data.lessons);
+      } catch (err) {
+        setError(err.message);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchLessons();
+  }, []);
+
+  const filtered = lessons.filter(
+    (lesson) =>
+      (level === "All" || lesson.level === level) &&
+      lesson.title.toLowerCase().includes(query.toLowerCase())
+  );
+
   return (
     <div>
-      <PageHeader eyebrow="LESSON LIBRARY" title="Learn in context." description="Short, practical lessons designed around real conversations." />
-      <div className="toolbar"><div className="search-box large"><Search size={16}/><input value={query} onChange={e => setQuery(e.target.value)} placeholder="Search lessons..." /></div><div className="filter-tabs">{["All","Beginner","Elementary","Intermediate"].map(x => <button key={x} onClick={() => setLevel(x)} className={level === x ? "active" : ""}>{x}</button>)}</div></div>
-      <div className="lesson-grid full">{filtered.map(l => <Link to={`/app/lessons/${l.id}`} className="lesson-card detailed" key={l.id}><div className="lesson-thumb">{l.icon}</div><div className="chip">{l.level}</div><h3>{l.title}</h3><p>{l.description}</p><div className="lesson-progress"><div style={{width:`${l.progress}%`}}/></div><div className="lesson-meta"><span><Clock3 size={14}/> {l.duration}</span><b>+{l.xp} XP <ArrowRight size={14}/></b></div></Link>)}</div>
+      <PageHeader
+        eyebrow="LESSON LIBRARY"
+        title="Learn in context."
+        description="Short, practical lessons designed around real conversations."
+      />
+
+      <div className="toolbar">
+        <div className="search-box large">
+          <Search size={16} />
+
+          <input
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search lessons..."
+          />
+        </div>
+
+        <div className="filter-tabs">
+          {["All", "Beginner", "Intermediate", "Advanced"].map((item) => (
+            <button
+              key={item}
+              onClick={() => setLevel(item)}
+              className={level === item ? "active" : ""}
+            >
+              {item}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {loading && (
+        <div className="empty-state">
+          Loading lessons...
+        </div>
+      )}
+
+      {error && (
+        <div className="empty-state">
+          Failed to load lessons: {error}
+        </div>
+      )}
+
+      {!loading && !error && filtered.length === 0 && (
+        <div className="empty-state">
+          No lessons found.
+        </div>
+      )}
+
+      {!loading && !error && filtered.length > 0 && (
+        <div className="lesson-grid full">
+          {filtered.map((lesson) => (
+            <Link
+              to={`/app/lessons/${lesson._id}`}
+              className="lesson-card detailed"
+              key={lesson._id}
+            >
+              <div className="lesson-thumb">
+                📚
+              </div>
+
+              <div className="chip">
+                {lesson.level}
+              </div>
+
+              <h3>{lesson.title}</h3>
+
+              <p>{lesson.description}</p>
+
+              <div className="lesson-progress">
+                <div style={{ width: "0%" }} />
+              </div>
+
+              <div className="lesson-meta">
+                <span>
+                  <Clock3 size={14} />
+                  {lesson.category}
+                </span>
+
+                <b>
+                  Start
+                  <ArrowRight size={14} />
+                </b>
+              </div>
+            </Link>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
