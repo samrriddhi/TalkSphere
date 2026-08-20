@@ -1,4 +1,4 @@
-# TalkSphere — Frontend
+# TalkSphere 
 
 A dark, immersive React/Vite frontend for **TalkSphere — Learn Languages. Enter the Conversation.**
 
