@@ -1,15 +1,19 @@
 import React, { useState } from "react";
 import { Bell, Moon, ShieldCheck, SlidersHorizontal, Volume2 } from "lucide-react";
+import { useAuth } from "../context/AuthContext";
 import PageHeader from "../components/PageHeader";
 
 export default function Settings({ notify }) {
-  const [prefs,setPrefs]=useState({notifications:true,reminders:true,sound:true,reduce:false});
+  const { user, updateUser } = useAuth();
+  const [prefs,setPrefs]=useState({notifications:true,reminders:true,sound:true,...user?.preferences});
+  const [saving,setSaving]=useState(false);
+  const save=async()=>{setSaving(true);try{await updateUser({preferences:prefs});notify?.("Settings saved.");}catch(error){notify?.(error.message,"error");}finally{setSaving(false);}};
   const toggle=(k)=>setPrefs({...prefs,[k]:!prefs[k]});
   return <div><PageHeader eyebrow="SETTINGS" title="Tune your orbit." description="Control the experience without getting in the way of learning." />
     <div className="settings-grid">
       <section className="panel settings-section"><div className="settings-title"><SlidersHorizontal size={18}/><div><h3>Learning preferences</h3><p>Personalize your practice experience.</p></div></div><SettingRow icon={<Bell size={17}/>} title="Learning notifications" desc="Get reminders when your daily goal is waiting." on={prefs.notifications} onClick={()=>toggle("notifications")}/><SettingRow icon={<Bell size={17}/>} title="Daily practice reminders" desc="A gentle nudge to keep your streak alive." on={prefs.reminders} onClick={()=>toggle("reminders")}/><SettingRow icon={<Volume2 size={17}/>} title="Sound effects" desc="Use subtle sounds throughout the app." on={prefs.sound} onClick={()=>toggle("sound")}/></section>
       <section className="panel settings-section"><div className="settings-title"><Moon size={18}/><div><h3>Appearance</h3><p>TalkSphere is designed around a focused dark workspace.</p></div></div><div className="theme-choice active"><span className="theme-preview dark-preview"/><div><b>Dark Orbit</b><small>Deep navy with cyan accents</small></div><ShieldCheck size={16}/></div><div className="theme-choice"><span className="theme-preview system-preview"/><div><b>System</b><small>Coming later</small></div></div></section>
-    </div><button className="btn btn-primary" onClick={()=>notify?.("Settings saved.")}>Save preferences</button>
+    </div><button className="btn btn-primary" disabled={saving} onClick={save}>Save preferences</button>
   </div>;
 }
 
