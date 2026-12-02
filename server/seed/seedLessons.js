@@ -179,11 +179,11 @@ const seedLessons = async () => {
 
         console.log("MongoDB connected");
 
-        await Lesson.deleteMany();
+        for (const item of lessons) {
+            await Lesson.updateOne({title:item.title,language:item.language}, {$setOnInsert:item}, {upsert:true,runValidators:true});
+        }
 
-        await Lesson.insertMany(lessons);
-
-        console.log(`${lessons.length} lessons inserted successfully`);
+        console.log(`${lessons.length} lessons ensured successfully`);
 
         await mongoose.disconnect();
 
