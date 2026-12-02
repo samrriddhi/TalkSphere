@@ -78,30 +78,18 @@ export default function Quizzes({ notify }) {
     try {
       const response = await api.submitQuiz(
         quiz._id || quiz.id,
-        newAnswers
+        newAnswers.map((choice, i) => ({ questionId: quiz.questions[i]._id, answer: quiz.questions[i].options[choice] }))
       );
 
-      setResult(response);
+      setResult({ ...response.result, total: response.result.totalQuestions });
 
       notify?.("Quiz result saved successfully.");
     } catch (err) {
       console.error("Failed to submit quiz:", err);
 
-      // Still show local result if backend submission fails
-      const correct = quiz.questions.filter(
-        (question, i) =>
-          newAnswers[i] === question.answer
-      ).length;
-
-      setResult({
-        score: correct,
-        total: quiz.questions.length
-      });
-
-      notify?.(
-        "Quiz completed, but the result could not be saved.",
-        "error"
-      );
+      setAnswers(answers);
+      setSelected(selected);
+      notify?.("Could not save quiz. Please retry.", "error");
     }
   };
 
