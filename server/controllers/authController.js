@@ -27,8 +27,9 @@ const registerUser = async (req, res) => {
         }
 
         if (![name,username,email,password,nativeLanguage,learningLanguage].every(v=>typeof v==="string" && v.trim()) || password.length<8 || Buffer.byteLength(password,"utf8")>72 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) return res.status(400).json({message:"Valid email and password of at least 8 characters required"});
+        if(!["French","Spanish"].includes(learningLanguage)) return res.status(400).json({message:"Choose French or Spanish"});
         // Check if username already exists
-        const existingUsername = await User.findOne({ username });
+        const existingUsername = await User.findOne({ username:username.trim() });
 
         if (existingUsername) {
             return res.status(409).json({
@@ -96,7 +97,7 @@ const loginUser = async (req, res) => {
         }
 
         // Find user by email
-        const user = await User.findOne({ email });
+        const user = await User.findOne({ email:email.trim().toLowerCase() });
 
         if (!user) {
             return res.status(401).json({
