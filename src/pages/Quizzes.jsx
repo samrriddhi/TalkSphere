@@ -10,6 +10,7 @@ export default function Quizzes({ notify }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
+  const [submitting,setSubmitting] = useState(false);
   const [started, setStarted] = useState(false);
   const [quiz, setQuiz] = useState(null);
   const [index, setIndex] = useState(0);
@@ -64,7 +65,7 @@ export default function Quizzes({ notify }) {
   };
 
   const submit = async () => {
-    if (selected === null || !quiz) return;
+    if (selected === null || !quiz || submitting) return;
 
     const newAnswers = [...answers, selected];
 
@@ -77,6 +78,7 @@ export default function Quizzes({ notify }) {
     }
 
     // Quiz finished
+    setSubmitting(true);
     try {
       const response = await api.submitQuiz(
         quiz._id || quiz.id,
@@ -93,7 +95,7 @@ export default function Quizzes({ notify }) {
       setAnswers(answers);
       setSelected(selected);
       notify?.("Could not save quiz. Please retry.", "error");
-    }
+    } finally { setSubmitting(false); }
   };
 
   const resetQuiz = () => {
@@ -257,7 +259,7 @@ export default function Quizzes({ notify }) {
 
           <button
             className="btn btn-primary"
-            disabled={selected === null}
+            disabled={selected === null || submitting}
             onClick={submit}
           >
             <span>
