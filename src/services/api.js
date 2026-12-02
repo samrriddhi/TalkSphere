@@ -50,6 +50,9 @@ export const api = {
   getLessonById: (id) =>
     request(`/lessons/${id}`),
 
+  getProgress: () => request("/progress/me"),
+  completeLesson: (id) => request(`/progress/lessons/${id}/complete`, { method: "POST" }),
+
   // Quizzes
   getQuizzes: () =>
     request("/quizzes"),
