@@ -26,6 +26,7 @@ const registerUser = async (req, res) => {
             });
         }
 
+        if (![name,username,email,password,nativeLanguage,learningLanguage].every(v=>typeof v==="string" && v.trim()) || password.length<8 || Buffer.byteLength(password,"utf8")>72 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) return res.status(400).json({message:"Valid email and password of at least 8 characters required"});
         // Check if username already exists
         const existingUsername = await User.findOne({ username });
 
@@ -36,7 +37,7 @@ const registerUser = async (req, res) => {
         }
 
         // Check if email already exists
-        const existingEmail = await User.findOne({ email });
+        const existingEmail = await User.findOne({ email: email.trim().toLowerCase() });
 
         if (existingEmail) {
             return res.status(409).json({
@@ -51,7 +52,7 @@ const registerUser = async (req, res) => {
         const user = await User.create({
             name,
             username,
-            email,
+            email: email.trim().toLowerCase(),
             password: hashedPassword,
             nativeLanguage,
             learningLanguage
@@ -59,6 +60,7 @@ const registerUser = async (req, res) => {
 
         res.status(201).json({
             message: "User registered successfully",
+            token: jwt.sign({userId:user._id},process.env.JWT_SECRET,{expiresIn:"7d"}),
             user: {
                 id: user._id,
                 name: user.name,
@@ -70,6 +72,7 @@ const registerUser = async (req, res) => {
         });
 
     } catch (error) {
+        if(error.code===11000) return res.status(409).json({message:"Email or username already exists"});
         console.error("Registration error:", error);
 
         res.status(500).json({
@@ -86,7 +89,7 @@ const loginUser = async (req, res) => {
         const { email, password } = req.body;
 
         // Check required fields
-        if (!email || !password) {
+        if (typeof email !== "string" || typeof password !== "string" || !email || !password) {
             return res.status(400).json({
                 message: "Email and password are required"
             });
@@ -136,7 +139,9 @@ const loginUser = async (req, res) => {
                 learningLanguage: user.learningLanguage,
                 xp: user.xp,
                 level: user.level,
-                streak: user.streak
+                streak: user.streak,
+                knownWords: user.knownWords,
+                preferences: user.preferences
             }
         });
 
