@@ -1,16 +1,18 @@
-import React from "react";
-import { BarChart3, BookOpen, Brain, Flame, Headphones, Trophy, Zap } from "lucide-react";
+import React,{useEffect,useState} from "react";
+import {Link} from "react-router-dom";
+import {Zap,BookOpen,Brain,Trophy} from "lucide-react";
 import PageHeader from "../components/PageHeader";
-import { useAuth } from "../context/AuthContext";
-import { badges } from "../data/mockData";
-
-export default function Progress() {
-  const { user } = useAuth();
-  const bars = [30,48,42,65,58,78,92,70,84,64,95,82,100,76];
-  return <div>
-    <PageHeader eyebrow="ANALYTICS" title="Your progress." description="A clear view of the habits turning into language skill." />
-    <div className="stats-grid progress-stats"><div className="stat-card big"><div className="stat-icon"><Zap size={18}/></div><div><span>Total XP</span><strong>{user?.xp || 740}</strong><small>+18% this month</small></div></div><div className="stat-card big"><div className="stat-icon"><BookOpen size={18}/></div><div><span>Lessons</span><strong>{user?.lessonsCompleted || 12}</strong><small>8 hours learning</small></div></div><div className="stat-card big"><div className="stat-icon"><Brain size={18}/></div><div><span>Words learned</span><strong>{user?.vocabularyLearned || 186}</strong><small>24 this week</small></div></div><div className="stat-card big"><div className="stat-icon"><Headphones size={18}/></div><div><span>VR sessions</span><strong>{user?.vrSessions || 8}</strong><small>2.4 hours immersive</small></div></div></div>
-    <div className="content-grid two-col"><section className="panel chart-panel"><div className="panel-head"><div><div className="eyebrow">ACTIVITY</div><h3>Learning activity</h3></div><span className="muted">Last 14 sessions</span></div><div className="bar-chart">{bars.map((v,i)=><div key={i} className="bar-col"><div className="bar" style={{height:`${v}%`}}/><span>{i%2===0?i+1:""}</span></div>)}</div></section><section className="panel"><div className="panel-head"><div><div className="eyebrow">SKILL MIX</div><h3>Where you're growing</h3></div></div><div className="skill-row"><span>Vocabulary</span><b>86%</b><i><em style={{width:"86%"}}/></i></div><div className="skill-row"><span>Reading</span><b>74%</b><i><em style={{width:"74%"}}/></i></div><div className="skill-row"><span>Listening</span><b>68%</b><i><em style={{width:"68%"}}/></i></div><div className="skill-row"><span>Speaking</span><b>61%</b><i><em style={{width:"61%"}}/></i></div></section></div>
-    <section className="panel badge-panel"><div className="panel-head"><div><div className="eyebrow">ACHIEVEMENTS</div><h3>Badges</h3></div><Trophy size={18}/></div><div className="badges-grid">{badges.map(b=><div className={`badge ${b.unlocked?"unlocked":""}`} key={b.name}><div>{b.icon}</div><b>{b.name}</b><span>{b.unlocked?"Unlocked":"Keep learning"}</span></div>)}</div></section>
-  </div>;
+import StatCard from "../components/StatCard";
+import {useAuth} from "../context/AuthContext";
+import {api} from "../services/api";
+export default function Progress(){
+ const {user}=useAuth();
+ const [data,setData]=useState(null),[error,setError]=useState("");
+ useEffect(()=>{let active=true;api.getProgress().then(p=>{if(active)setData(p);}).catch(e=>{if(active)setError(e.message);});return()=>{active=false;};},[]);
+ const stats=data?.stats;
+ return <div><PageHeader eyebrow="ANALYTICS" title="Your progress." description="Your actual learning activity and achievements."/>
+ {error&&<p role="alert">{error}</p>}{!data&&!error&&<p>Loading progress...</p>}
+ <div className="stats-grid progress-stats"><StatCard icon={<Zap size={18}/>} label="Total XP" value={user?.xp??0}/><StatCard icon={<BookOpen size={18}/>} label="Lessons completed" value={stats?.lessonsCompleted??"—"}/><StatCard icon={<Brain size={18}/>} label="Known words" value={user?.knownWords?.length??0}/><StatCard icon={<Trophy size={18}/>} label="Quiz accuracy" value={stats?.quizAccuracy==null?"—":stats.quizAccuracy+"%"}/></div>
+ <section className="panel"><h3>Completed lessons</h3>{data?.progress?.filter(p=>p.completed&&p.lesson).map(p=><div className="activity-row" key={p._id}><Link to={"/app/lessons/"+p.lesson._id}>{p.lesson.title}</Link><strong>100% · +{p.xpEarned} XP</strong></div>)}{data&&!stats?.lessonsCompleted&&<p>No completed lessons yet. <Link to="/app/lessons">Start a lesson</Link></p>}</section>
+ <section className="panel"><h3>Learning history</h3>{data?.activity?.map((a,i)=><div className="activity-row" key={i}><div><b>{a.title}</b><span>{a.type} · {new Date(a.date).toLocaleString()}</span></div><strong>+{a.xp} XP</strong></div>)}{data&&!data.activity.length&&<p>Your activity will appear here after your first lesson or quiz.</p>}</section></div>;
 }
