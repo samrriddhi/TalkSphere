@@ -286,11 +286,11 @@ const seedQuizzes = async () => {
             }
         ];
 
-        await Quiz.deleteMany();
+        for (const item of quizzes) {
+            await Quiz.updateOne({title:item.title,language:item.language}, {$setOnInsert:item}, {upsert:true,runValidators:true});
+        }
 
-        await Quiz.insertMany(quizzes);
-
-        console.log(`${quizzes.length} quizzes inserted successfully`);
+        console.log(`${quizzes.length} quizzes ensured successfully`);
 
         await mongoose.disconnect();
 
