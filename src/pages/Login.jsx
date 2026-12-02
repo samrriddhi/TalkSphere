@@ -5,13 +5,16 @@ import Logo from "../components/Logo";
 import { useAuth } from "../context/AuthContext";
 
 export default function Login({ notify }) {
-  const [email, setEmail] = useState("demo@talksphere.com");
-  const [password, setPassword] = useState("Demo123!");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [saving,setSaving]=useState(false);
   const { login } = useAuth();
   const navigate = useNavigate();
 
   const submit = async (e) => {
   e.preventDefault();
+  if(saving)return;
+  setSaving(true);
 
   try {
     await login(email, password);
@@ -21,7 +24,7 @@ export default function Login({ notify }) {
     navigate("/app");
   } catch (error) {
     notify?.(error.message, "error");
-  }
+  } finally {setSaving(false);}
 };
 
   return (
@@ -36,10 +39,8 @@ export default function Login({ notify }) {
         <form onSubmit={submit}>
           <label>Email<input value={email} onChange={e => setEmail(e.target.value)} type="email" required placeholder="you@example.com"/><Mail size={16}/></label>
           <label>Password<input value={password} onChange={e => setPassword(e.target.value)} type="password" required placeholder="••••••••"/><LockKeyhole size={16}/></label>
-          <div className="form-row"><span>Demo access is enabled</span><button type="button" className="text-button">Forgot password?</button></div>
-          <button className="btn btn-primary btn-full" type="submit"><span>Sign in</span><ArrowRight size={16}/></button>
+          <button className="btn btn-primary btn-full" type="submit" disabled={saving}><span>{saving?"Signing in...":"Sign in"}</span><ArrowRight size={16}/></button>
         </form>
-        <div className="auth-demo"><b>Demo account</b><span>demo@talksphere.com · Demo123!</span></div>
         <p className="auth-switch">New to TalkSphere? <Link to="/register">Create an account</Link></p>
       </div>
     </div>
