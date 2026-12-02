@@ -1,73 +1,45 @@
-# TalkSphere 
+# TalkSphere
 
-A dark, immersive React/Vite frontend for **TalkSphere — Learn Languages. Enter the Conversation.**
+A language-learning platform combining structured lessons, quizzes, vocabulary review and an experimental immersive restaurant scenario.
 
-This version is intentionally **frontend-only**. It gives you the complete UI/UX layer now, with local demo state and a clean API boundary ready for the Node/Express/MongoDB backend later.
+## Phase 1
+React + Vite frontend, Express REST API, MongoDB persistence, JWT authentication and bcrypt password hashing. French and Spanish seeded lessons and quizzes; French vocabulary and flashcards. Browser speech synthesis is used for phrase playback. No paid API keys required.
 
-## Run
+## Local setup
+Install Node.js 22 or newer and MongoDB Community Server. Start MongoDB locally.
 
-Requirements:
-- Node.js LTS
-- VS Code
-- Chrome or Edge
-
-```bash
+In the repository root, run:
+```sh
+npm ci
+```
+Copy .env.example to .env. In a second terminal:
+```sh
+cd server
 npm install
+```
+Copy server/.env.example to server/.env. Replace JWT_SECRET with a unique random secret (at least 32 characters), for example generated with:
+```sh
+node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+```
+Then run from server:
+```sh
+npm run seed:lessons
+npm run seed:quizzes
+npm start
+```
+From the root in another terminal:
+```sh
 npm run dev
 ```
+Open http://localhost:5173. The API runs at http://localhost:5000.
 
-Open the local URL printed by Vite.
+## Demonstration
+1. Register or log in.
+2. Open a seeded lesson, listen to phrases, and complete it.
+3. Take a quiz and inspect the score.
+4. Mark vocabulary as known and review flashcards.
+5. Check dashboard and progress history.
+6. Edit your profile and preferences, then sign out and back in to check persistence.
 
-## Demo
-
-Use:
-
-- Email: `demo@talksphere.com`
-- Password: `Demo123!`
-
-Authentication is currently simulated in the browser with `localStorage`. It is not production authentication.
-
-## Included frontend routes
-
-- `/` Landing page
-- `/login`
-- `/register`
-- `/app` Dashboard
-- `/app/learn`
-- `/app/lessons`
-- `/app/lessons/:id`
-- `/app/vocabulary`
-- `/app/flashcards`
-- `/app/quizzes`
-- `/app/pronunciation`
-- `/app/vr`
-- `/app/progress`
-- `/app/leaderboard`
-- `/app/profile`
-- `/app/settings`
-
-## Design direction
-
-The UI follows the supplied TalkSphere reference: deep navy/black surfaces, cyan accents, subtle purple glow, thin borders, glass-like cards, compact typography, orbital visuals and a premium SaaS dashboard.
-
-## VR frontend
-
-The restaurant route contains a lightweight canvas-based desktop 3D-style environment, dialogue system, objectives and an `Enter VR` control placeholder at the UI layer. The real WebXR/R3F implementation can be connected in the next phase.
-
-## Backend-ready API boundary
-
-`src/services/api.js` centralizes future REST requests. Set:
-
-```env
-VITE_API_URL=http://localhost:5000/api
-```
-
-when the backend is added.
-
-## Build
-
-```bash
-npm run build
-```
-
-The generated `dist/` folder is only a production build. The source files in `src/` remain fully editable in VS Code.
+## Current limitations
+Runtime verification is pending. The restaurant is a desktop prototype, not actual WebXR or AI conversation. Streaks, leaderboard, pronunciation assessment and notification delivery are not verified Phase 1 features. Vocabulary catalogue is static French content. Daily XP uses UTC. Quiz retakes may earn XP; lesson completion and user XP updates are separate database writes, not a transaction. Do not use example secrets in production.
