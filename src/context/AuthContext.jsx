@@ -28,6 +28,8 @@ export function AuthProvider({ children }) {
       const token = localStorage.getItem("token");
 
       if (!token) {
+        setUser(null);
+        localStorage.removeItem("talksphere_user");
         setLoading(false);
         return;
       }
@@ -112,6 +114,12 @@ export function AuthProvider({ children }) {
     return data.user;
   };
 
+  const refreshUser = async () => {
+    const {user: current} = await api.getCurrentUser();
+    setUser(current);
+    localStorage.setItem("talksphere_user", JSON.stringify(current));
+    return current;
+  };
   const logout = () => {
     localStorage.removeItem("token");
     localStorage.removeItem("talksphere_user");
@@ -126,7 +134,8 @@ export function AuthProvider({ children }) {
       login,
       register,
       logout,
-      updateUser
+      updateUser,
+      refreshUser
     }),
     [user, loading]
   );
