@@ -20,7 +20,8 @@ import Settings from "./pages/Settings";
 import AppLayout from "./layouts/AppLayout";
 
 function ProtectedRoute({ children }) {
-  const { user } = useAuth();
+  const { user, loading } = useAuth();
+  if (loading) return <div className="panel">Restoring session...</div>;
   return user ? children : <Navigate to="/login" replace />;
 }
 
