@@ -17,6 +17,7 @@ export default function Vocabulary({ notify }) {
     finally { setSaving(false); }
   };
   const speak = (word) => {
+    if(user?.preferences?.sound===false) return notify?.("Audio is disabled in settings.");
     if (!("speechSynthesis" in window)) return notify?.("Speech playback is unavailable in this browser.", "error");
     const utterance = new SpeechSynthesisUtterance(word);
     utterance.lang = "fr-FR";
@@ -27,11 +28,11 @@ export default function Vocabulary({ notify }) {
   const filtered = useMemo(() => vocabulary.filter(v => (category === "All" || v.category === category) && `${v.word} ${v.translation}`.toLowerCase().includes(query.toLowerCase())), [query, category]);
   return (
     <div>
-      <PageHeader eyebrow="VOCABULARY" title="Words that stick." description="Search, save and review the vocabulary you meet throughout your learning journey." />
+      <PageHeader eyebrow="VOCABULARY" title="French vocabulary." description="Search, save and review the vocabulary you meet throughout your learning journey." />
       <div className="toolbar"><div className="search-box large"><Search size={16}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search words or translations..." /></div><div className="filter-tabs scroll">{categories.map(x=><button key={x} className={category===x?"active":""} onClick={()=>setCategory(x)}>{x}</button>)}</div></div>
       <div className="vocab-table panel">
         <div className="table-head"><span>Word</span><span>Translation</span><span>Pronunciation</span><span>Category</span><span>Action</span></div>
-        {filtered.map(v => <div className="table-row" key={v.id}><div><b>{v.word}</b><small>{v.difficulty}</small></div><b>{v.translation}</b><span className="muted">{v.pronunciation}</span><span className="chip">{v.category}</span><div className="row-actions"><button onClick={()=>speak(v.word)}><Volume2 size={16}/></button><button disabled={saving} onClick={()=>toggleKnown(v.id)} className={known.includes(v.id)?"known":""}>{known.includes(v.id)?<Check size={16}/>:<Bookmark size={16}/>}</button></div></div>)}
+        {filtered.map(v => <div className="table-row" key={v.id}><div><b>{v.word}</b><small>{v.difficulty}</small></div><b>{v.translation}</b><span className="muted">{v.pronunciation}</span><span className="chip">{v.category}</span><div className="row-actions"><button aria-label={"Listen to "+v.word} onClick={()=>speak(v.word)}><Volume2 size={16}/></button><button aria-label={known.includes(v.id)?"Mark as unknown":"Mark as known"} disabled={saving} onClick={()=>toggleKnown(v.id)} className={known.includes(v.id)?"known":""}>{known.includes(v.id)?<Check size={16}/>:<Bookmark size={16}/>}</button></div></div>)}
       </div>
     </div>
   );
