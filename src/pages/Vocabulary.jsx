@@ -1,12 +1,28 @@
 import React, { useMemo, useState } from "react";
 import { Bookmark, Check, Search, Volume2 } from "lucide-react";
 import PageHeader from "../components/PageHeader";
+import { useAuth } from "../context/AuthContext";
 import { vocabulary } from "../data/mockData";
 
 export default function Vocabulary({ notify }) {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("All");
-  const [known, setKnown] = useState([]);
+  const { user, updateUser } = useAuth();
+  const known = user?.knownWords || [];
+  const [saving, setSaving] = useState(false);
+  const toggleKnown = async (id) => {
+    setSaving(true);
+    try { await updateUser({knownWords: known.includes(id) ? known.filter(x => x !== id) : [...known, id]}); }
+    catch (error) { notify?.(error.message, "error"); }
+    finally { setSaving(false); }
+  };
+  const speak = (word) => {
+    if (!("speechSynthesis" in window)) return notify?.("Speech playback is unavailable in this browser.", "error");
+    const utterance = new SpeechSynthesisUtterance(word);
+    utterance.lang = "fr-FR";
+    window.speechSynthesis.cancel();
+    window.speechSynthesis.speak(utterance);
+  };
   const categories = ["All", ...new Set(vocabulary.map(v => v.category))];
   const filtered = useMemo(() => vocabulary.filter(v => (category === "All" || v.category === category) && `${v.word} ${v.translation}`.toLowerCase().includes(query.toLowerCase())), [query, category]);
   return (
@@ -15,7 +31,7 @@ export default function Vocabulary({ notify }) {
       <div className="toolbar"><div className="search-box large"><Search size={16}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search words or translations..." /></div><div className="filter-tabs scroll">{categories.map(x=><button key={x} className={category===x?"active":""} onClick={()=>setCategory(x)}>{x}</button>)}</div></div>
       <div className="vocab-table panel">
         <div className="table-head"><span>Word</span><span>Translation</span><span>Pronunciation</span><span>Category</span><span>Action</span></div>
-        {filtered.map(v => <div className="table-row" key={v.id}><div><b>{v.word}</b><small>{v.difficulty}</small></div><b>{v.translation}</b><span className="muted">{v.pronunciation}</span><span className="chip">{v.category}</span><div className="row-actions"><button onClick={()=>notify?.(`Playing ${v.word}.`)}><Volume2 size={16}/></button><button onClick={()=>setKnown(k=>k.includes(v.id)?k.filter(x=>x!==v.id):[...k,v.id])} className={known.includes(v.id)?"known":""}>{known.includes(v.id)?<Check size={16}/>:<Bookmark size={16}/>}</button></div></div>)}
+        {filtered.map(v => <div className="table-row" key={v.id}><div><b>{v.word}</b><small>{v.difficulty}</small></div><b>{v.translation}</b><span className="muted">{v.pronunciation}</span><span className="chip">{v.category}</span><div className="row-actions"><button onClick={()=>speak(v.word)}><Volume2 size={16}/></button><button disabled={saving} onClick={()=>toggleKnown(v.id)} className={known.includes(v.id)?"known":""}>{known.includes(v.id)?<Check size={16}/>:<Bookmark size={16}/>}</button></div></div>)}
       </div>
     </div>
   );

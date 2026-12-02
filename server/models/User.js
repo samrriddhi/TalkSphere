@@ -48,6 +48,12 @@ const userSchema = new mongoose.Schema(
             default: 1
         },
 
+        knownWords: { type: [Number], default: [] },
+        preferences: {
+            notifications: { type: Boolean, default: true },
+            reminders: { type: Boolean, default: true },
+            sound: { type: Boolean, default: true }
+        },
         streak: {
             type: Number,
             default: 0

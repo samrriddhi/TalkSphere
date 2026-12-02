@@ -1,9 +1,11 @@
 import React, { useEffect, useState } from "react";
 import { ArrowRight, Check, RotateCcw, Trophy } from "lucide-react";
 import PageHeader from "../components/PageHeader";
+import { useAuth } from "../context/AuthContext";
 import { api } from "../services/api";
 
 export default function Quizzes({ notify }) {
+  const { refreshUser } = useAuth();
   const [quizzes, setQuizzes] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -78,30 +80,19 @@ export default function Quizzes({ notify }) {
     try {
       const response = await api.submitQuiz(
         quiz._id || quiz.id,
-        newAnswers
+        newAnswers.map((choice, i) => ({ questionId: quiz.questions[i]._id, answer: quiz.questions[i].options[choice] }))
       );
 
-      setResult(response);
+      setResult({ ...response.result, total: response.result.totalQuestions });
 
       notify?.("Quiz result saved successfully.");
+      refreshUser().catch(() => {});
     } catch (err) {
       console.error("Failed to submit quiz:", err);
 
-      // Still show local result if backend submission fails
-      const correct = quiz.questions.filter(
-        (question, i) =>
-          newAnswers[i] === question.answer
-      ).length;
-
-      setResult({
-        score: correct,
-        total: quiz.questions.length
-      });
-
-      notify?.(
-        "Quiz completed, but the result could not be saved.",
-        "error"
-      );
+      setAnswers(answers);
+      setSelected(selected);
+      notify?.("Could not save quiz. Please retry.", "error");
     }
   };
 

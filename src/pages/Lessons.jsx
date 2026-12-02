@@ -8,6 +8,7 @@ export default function Lessons() {
   const [level, setLevel] = useState("All");
   const [query, setQuery] = useState("");
 
+  const [completed, setCompleted] = useState([]);
   const [lessons, setLessons] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -15,7 +16,8 @@ export default function Lessons() {
   useEffect(() => {
     const fetchLessons = async () => {
       try {
-        const data = await api.getLessons();
+        const [data, history] = await Promise.all([api.getLessons(), api.getProgress()]);
+        setCompleted(history.progress.filter(p=>p.completed).map(p=>p.lesson?._id));
         setLessons(data.lessons);
       } catch (err) {
         setError(err.message);
@@ -104,7 +106,7 @@ export default function Lessons() {
               <p>{lesson.description}</p>
 
               <div className="lesson-progress">
-                <div style={{ width: "0%" }} />
+                <div style={{ width: completed.includes(lesson._id) ? "100%" : "0%" }} />
               </div>
 
               <div className="lesson-meta">
@@ -114,7 +116,7 @@ export default function Lessons() {
                 </span>
 
                 <b>
-                  Start
+                  {completed.includes(lesson._id) ? "Review" : "Start"}
                   <ArrowRight size={14} />
                 </b>
               </div>

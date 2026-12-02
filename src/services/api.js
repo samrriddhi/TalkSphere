@@ -43,12 +43,17 @@ export const api = {
   getCurrentUser: () =>
     request("/users/me"),
 
+  updateCurrentUser: (patch) => request("/users/me", { method: "PATCH", body: JSON.stringify(patch) }),
+
   // Lessons
   getLessons: () =>
     request("/lessons"),
 
   getLessonById: (id) =>
     request(`/lessons/${id}`),
+
+  getProgress: () => request("/progress/me"),
+  completeLesson: (id) => request(`/progress/lessons/${id}/complete`, { method: "POST" }),
 
   // Quizzes
   getQuizzes: () =>
