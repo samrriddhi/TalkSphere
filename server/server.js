@@ -11,9 +11,10 @@ const quizRoutes = require("./routes/quizRoutes");
 
 const app = express();
 
-app.use(cors());
+if (!process.env.MONGO_URI || !process.env.JWT_SECRET || process.env.JWT_SECRET.length < 32) throw new Error("Set MONGO_URI and a JWT_SECRET of at least 32 characters");
+app.use(cors({origin:process.env.CLIENT_ORIGIN || "http://localhost:5173"}));
 app.use(helmet());
-app.use(express.json());
+app.use(express.json({limit:"100kb"}));
 app.use("/api/auth", authRoutes);
 app.use("/api/users", userRoutes);
 app.use("/api/lessons", lessonRoutes);
@@ -39,4 +40,5 @@ mongoose
     })
     .catch((error) => {
         console.error("MongoDB connection failed:", error.message);
+        process.exitCode = 1;
     });
