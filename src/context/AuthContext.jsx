@@ -105,22 +105,11 @@ export function AuthProvider({ children }) {
     return response.user;
   };
 
-  const updateUser = (patch) => {
-    setUser((current) => {
-      if (!current) return current;
-
-      const next = {
-        ...current,
-        ...patch
-      };
-
-      localStorage.setItem(
-        "talksphere_user",
-        JSON.stringify(next)
-      );
-
-      return next;
-    });
+  const updateUser = async (patch) => {
+    const data = await api.updateCurrentUser(patch);
+    setUser(data.user);
+    localStorage.setItem("talksphere_user", JSON.stringify(data.user));
+    return data.user;
   };
 
   const logout = () => {
