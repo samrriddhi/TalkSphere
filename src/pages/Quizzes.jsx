@@ -48,6 +48,7 @@ export default function Quizzes({ notify }) {
 
       const selectedQuiz = data.quiz || data;
 
+      if (!selectedQuiz.questions?.length) throw new Error("This quiz has no questions.");
       setQuiz(selectedQuiz);
       setIndex(0);
       setAnswers([]);
@@ -237,6 +238,7 @@ export default function Quizzes({ notify }) {
             {question.options.map((option, i) => (
               <button
                 key={i}
+                disabled={submitting}
                 onClick={() => choose(i)}
                 className={
                   selected === i
@@ -265,7 +267,7 @@ export default function Quizzes({ notify }) {
             <span>
               {index === quiz.questions.length - 1
                 ? "Finish quiz"
-                : "Check answer"}
+                : "Next question"}
             </span>
 
             <ArrowRight size={15} />
