@@ -8,7 +8,7 @@ import { useAuth } from "../context/AuthContext";
 export default function LessonDetails({ notify }) {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { refreshUser } = useAuth();
+  const { refreshUser,user } = useAuth();
   const [lesson, setLesson] = useState(null);
   const [step, setStep] = useState(0);
   const [done, setDone] = useState(false);
@@ -34,6 +34,7 @@ export default function LessonDetails({ notify }) {
   const phrases = lesson.vocabulary?.length ? lesson.vocabulary : [{word:lesson.title,meaning:lesson.content}];
   const phrase = phrases[step];
   const speak = () => {
+    if(user?.preferences?.sound===false) return notify?.("Audio is disabled in settings.");
     if (!("speechSynthesis" in window)) return notify?.("Speech unavailable", "error");
     const u = new SpeechSynthesisUtterance(phrase.word);
     u.lang = ({French:"fr-FR",Spanish:"es-ES"})[lesson.language] || "en-US";
