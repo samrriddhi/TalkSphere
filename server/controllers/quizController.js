@@ -78,6 +78,7 @@ const submitQuiz = async (req, res) => {
             });
         }
 
+        if (answers.length !== quiz.questions.length || new Set(answers.map(a=>a?.questionId)).size !== quiz.questions.length || !quiz.questions.every(q=>answers.some(a=>a?.questionId===q._id.toString() && q.options.includes(a.answer)))) return res.status(400).json({message:"Submit exactly one valid answer per question"});
         let score = 0;
 
         quiz.questions.forEach((question) => {
@@ -115,15 +116,10 @@ const submitQuiz = async (req, res) => {
             xpEarned
         });
 
-        const user = await User.findById(req.user);
-
-        if (user) {
-            user.xp = (user.xp || 0) + xpEarned;
-            user.level = Math.floor(user.xp / 500) + 1;
-
-            await user.save();
-        }
-
+        const user = await User.findByIdAndUpdate(req.user,[
+            {$set:{xp:{$add:[{$ifNull:["$xp",0]},xpEarned]}}},
+            {$set:{level:{$add:[{$floor:{$divide:["$xp",500]}},1]}}}
+        ],{new:true,updatePipeline:true});
         res.status(200).json({
             message: "Quiz submitted successfully",
             result: {
