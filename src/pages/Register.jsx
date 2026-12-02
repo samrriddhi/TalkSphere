@@ -7,16 +7,20 @@ import { languages } from "../data/mockData";
 
 export default function Register({ notify }) {
   const [form, setForm] = useState({ name: "", username: "", email: "", password: "", nativeLanguage: "English", learningLanguage: "French" });
+  const [saving,setSaving]=useState(false);
+  const [error,setError]=useState("");
   const { register } = useAuth();
   const navigate = useNavigate();
 
   const update = (key) => (e) => setForm({ ...form, [key]: e.target.value });
 
-  const submit = (e) => {
+  const submit = async (e) => {
     e.preventDefault();
-    register(form);
-    notify?.("Your language orbit is ready.");
-    navigate("/app");
+    if(saving) return;
+    setSaving(true);setError("");
+    try {await register(form);notify?.("Your language orbit is ready.");navigate("/app");}
+    catch(e){setError(e.message);}
+    finally{setSaving(false);}
   };
 
   return (
@@ -31,12 +35,12 @@ export default function Register({ notify }) {
           <label>Name<input value={form.name} onChange={update("name")} required placeholder="Alex Morgan"/></label>
           <label>Username<input value={form.username} onChange={update("username")} required placeholder="alex"/></label>
           <label>Email<input value={form.email} onChange={update("email")} type="email" required placeholder="alex@example.com"/></label>
-          <label>Password<input value={form.password} onChange={update("password")} type="password" required minLength={6} placeholder="Create a password"/></label>
+          <label>Password<input value={form.password} onChange={update("password")} type="password" required minLength={8} placeholder="Create a password"/></label>
           <div className="split-fields">
             <label>Native language<div className="select-wrap"><select value={form.nativeLanguage} onChange={update("nativeLanguage")}>{languages.map(l => <option key={l.code}>{l.name}</option>)}</select><ChevronDown size={15}/></div></label>
-            <label>Learning language<div className="select-wrap"><select value={form.learningLanguage} onChange={update("learningLanguage")}>{languages.filter(l => l.name !== form.nativeLanguage).map(l => <option key={l.code}>{l.name}</option>)}</select><ChevronDown size={15}/></div></label>
+            <label>Learning language<div className="select-wrap"><select value={form.learningLanguage} onChange={update("learningLanguage")}>{languages.filter(l => ["French","Spanish"].includes(l.name)).map(l => <option key={l.code}>{l.name}</option>)}</select><ChevronDown size={15}/></div></label>
           </div>
-          <button className="btn btn-primary btn-full" type="submit"><span>Create account</span><ArrowRight size={16}/></button>
+          {error&&<p role="alert">{error}</p>}<button disabled={saving} className="btn btn-primary btn-full" type="submit"><span>{saving?"Creating account...":"Create account"}</span><ArrowRight size={16}/></button>
         </form>
         <p className="auth-switch">Already learning? <Link to="/login">Sign in</Link></p>
       </div>
