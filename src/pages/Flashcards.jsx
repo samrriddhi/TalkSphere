@@ -28,11 +28,11 @@ export default function Flashcards({ notify }) {
     <div>
       <PageHeader eyebrow="FLASHCARDS" title="One word at a time." description="Flip, recall and keep moving. Repetition turns recognition into confidence." />
       <div className="flashcard-layout">
-        <div className={`flashcard ${flipped ? "flipped" : ""}`} onClick={() => setFlipped(!flipped)}>
+        <div className={`flashcard ${flipped ? "flipped" : ""}`} role="button" tabIndex={0} aria-label="Flip flashcard" onKeyDown={e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();setFlipped(v=>!v);}}} onClick={() => setFlipped(!flipped)}>
           <div className="flashcard-face front"><span>FRENCH</span><h2>{card.word}</h2><p>Click to reveal</p></div>
           <div className="flashcard-face back"><span>ENGLISH</span><h2>{card.translation}</h2><p>{card.pronunciation}</p></div>
         </div>
-        <div className="flash-controls"><span>{index + 1} / {vocabulary.length}</span><div><button className="round-action bad" disabled={saving} onClick={()=>next(false)}><X size={19}/></button><button className="round-action neutral" onClick={()=>setFlipped(!flipped)}><RotateCw size={18}/></button><button className="round-action good" disabled={saving} onClick={()=>next(true)}><Check size={19}/></button></div><div className="flash-progress"><div style={{width:`${((index+1)/vocabulary.length)*100}%`}}/></div></div>
+        <div className="flash-controls"><span>{index + 1} / {vocabulary.length}</span><div><button aria-label="Review again" className="round-action bad" disabled={saving} onClick={()=>next(false)}><X size={19}/></button><button aria-label="Flip card" className="round-action neutral" onClick={()=>setFlipped(!flipped)}><RotateCw size={18}/></button><button aria-label="Mark as known" className="round-action good" disabled={saving} onClick={()=>next(true)}><Check size={19}/></button></div><div className="flash-progress"><div style={{width:`${((index+1)/vocabulary.length)*100}%`}}/></div></div>
       </div>
       <div className="flash-tip"><ArrowLeft size={15}/> Don't rush. Try to recall the meaning before flipping.</div>
     </div>
