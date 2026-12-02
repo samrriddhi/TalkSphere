@@ -1,9 +1,11 @@
 import React, { useEffect, useState } from "react";
 import { ArrowRight, Check, RotateCcw, Trophy } from "lucide-react";
 import PageHeader from "../components/PageHeader";
+import { useAuth } from "../context/AuthContext";
 import { api } from "../services/api";
 
 export default function Quizzes({ notify }) {
+  const { refreshUser } = useAuth();
   const [quizzes, setQuizzes] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -84,6 +86,7 @@ export default function Quizzes({ notify }) {
       setResult({ ...response.result, total: response.result.totalQuestions });
 
       notify?.("Quiz result saved successfully.");
+      refreshUser().catch(() => {});
     } catch (err) {
       console.error("Failed to submit quiz:", err);
 
