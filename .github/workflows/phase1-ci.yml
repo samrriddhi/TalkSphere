@@ -29,3 +29,18 @@ jobs:
           TEST_MONGO_URI: mongodb://127.0.0.1:27017/talksphere_test
       - name: Check backend syntax
         run: find server -path 'server/node_modules' -prune -o -name '*.js' -print0 | xargs -0 -n1 node --check
+      - name: Browser smoke test
+        env:
+          MONGO_URI: mongodb://127.0.0.1:27017/talksphere_browser
+          JWT_SECRET: ci-browser-only-secret-at-least-32-characters
+        run: |
+          npm install --no-save --package-lock=false playwright
+          npx playwright install --with-deps chromium
+          (cd server && npm run seed:lessons && npm run seed:quizzes)
+          (cd server && npm start) > /tmp/talksphere-api.log 2>&1 &
+          npm run dev -- --host 0.0.0.0 > /tmp/talksphere-ui.log 2>&1 &
+          for i in {1..60}; do
+            if curl -fsS http://localhost:5000/ >/dev/null && curl -fsS http://localhost:5173/ >/dev/null; then break; fi
+            sleep 1
+          done
+          node tests/browser-smoke.cjs || { cat /tmp/talksphere-api.log /tmp/talksphere-ui.log; exit 1; }
