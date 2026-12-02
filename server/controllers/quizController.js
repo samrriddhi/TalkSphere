@@ -5,7 +5,7 @@ const User = require("../models/User");
 const getQuizzes = async (req, res) => {
     try {
         const quizzes = await Quiz.find()
-            .populate("lesson", "title language level");
+            .populate("lesson", "title language level").select("-questions.correctAnswer");
 
         res.status(200).json({
             quizzes
