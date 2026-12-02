@@ -43,6 +43,8 @@ export const api = {
   getCurrentUser: () =>
     request("/users/me"),
 
+  updateCurrentUser: (patch) => request("/users/me", { method: "PATCH", body: JSON.stringify(patch) }),
+
   // Lessons
   getLessons: () =>
     request("/lessons"),
