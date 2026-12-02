@@ -41,7 +41,7 @@ export default function Sidebar({ open, onClose }) {
 
   const signOut = () => {
     logout();
-    navigate("/");
+    navigate("/login", { replace: true });
   };
 
   return (
