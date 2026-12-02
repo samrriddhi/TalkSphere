@@ -1,12 +1,14 @@
 import React, { useEffect, useState } from "react";
 import { ArrowRight, Clock3, Search } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import PageHeader from "../components/PageHeader";
 import { api } from "../services/api";
 
 export default function Lessons() {
   const [level, setLevel] = useState("All");
-  const [query, setQuery] = useState("");
+  const [params,setParams]=useSearchParams();
+  const query=params.get("q")||"";
+  const setQuery=q=>setParams(q?{q}:{},{replace:true});
 
   const [completed, setCompleted] = useState([]);
   const [lessons, setLessons] = useState([]);
@@ -98,7 +100,7 @@ export default function Lessons() {
               </div>
 
               <div className="chip">
-                {lesson.level}
+                {lesson.level} · {lesson.language}
               </div>
 
               <h3>{lesson.title}</h3>
