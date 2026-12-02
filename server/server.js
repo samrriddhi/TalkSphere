@@ -31,7 +31,8 @@ const PORT = process.env.PORT || 5000;
 
 mongoose
     .connect(process.env.MONGO_URI)
-    .then(() => {
+    .then(async () => {
+        await Promise.all([require('./models/User').init(),require('./models/LessonProgress').init()]);
         console.log("MongoDB connected successfully");
 
         app.listen(PORT, () => {
