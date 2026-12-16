@@ -6,7 +6,9 @@ import { api } from "../services/api";
 
 export default function Lessons() {
   const [level, setLevel] = useState("All");
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState(
+    new URLSearchParams(location.search).get("q") || "",
+  );
 
   const [completed, setCompleted] = useState([]);
   const [lessons, setLessons] = useState([]);
@@ -16,8 +18,13 @@ export default function Lessons() {
   useEffect(() => {
     const fetchLessons = async () => {
       try {
-        const [data, history] = await Promise.all([api.getLessons(), api.getProgress()]);
-        setCompleted(history.progress.filter(p=>p.completed).map(p=>p.lesson?._id));
+        const [data, history] = await Promise.all([
+          api.getLessons(),
+          api.getProgress(),
+        ]);
+        setCompleted(
+          history.progress.filter((p) => p.completed).map((p) => p.lesson?._id),
+        );
         setLessons(data.lessons);
       } catch (err) {
         setError(err.message);
@@ -32,7 +39,10 @@ export default function Lessons() {
   const filtered = lessons.filter(
     (lesson) =>
       (level === "All" || lesson.level === level) &&
-      lesson.title.toLowerCase().includes(query.toLowerCase())
+      [lesson.title, lesson.description, lesson.language]
+        .join(" ")
+        .toLowerCase()
+        .includes(query.toLowerCase()),
   );
 
   return (
@@ -67,22 +77,14 @@ export default function Lessons() {
         </div>
       </div>
 
-      {loading && (
-        <div className="empty-state">
-          Loading lessons...
-        </div>
-      )}
+      {loading && <div className="empty-state">Loading lessons...</div>}
 
       {error && (
-        <div className="empty-state">
-          Failed to load lessons: {error}
-        </div>
+        <div className="empty-state">Failed to load lessons: {error}</div>
       )}
 
       {!loading && !error && filtered.length === 0 && (
-        <div className="empty-state">
-          No lessons found.
-        </div>
+        <div className="empty-state">No lessons found.</div>
       )}
 
       {!loading && !error && filtered.length > 0 && (
@@ -93,20 +95,20 @@ export default function Lessons() {
               className="lesson-card detailed"
               key={lesson._id}
             >
-              <div className="lesson-thumb">
-                📚
-              </div>
+              <div className="lesson-thumb">📚</div>
 
-              <div className="chip">
-                {lesson.level}
-              </div>
+              <div className="chip">{lesson.level}</div>
 
               <h3>{lesson.title}</h3>
 
               <p>{lesson.description}</p>
 
               <div className="lesson-progress">
-                <div style={{ width: completed.includes(lesson._id) ? "100%" : "0%" }} />
+                <div
+                  style={{
+                    width: completed.includes(lesson._id) ? "100%" : "0%",
+                  }}
+                />
               </div>
 
               <div className="lesson-meta">

@@ -10,7 +10,7 @@ export default function Quizzes({ notify }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  const [submitting,setSubmitting] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
   const [started, setStarted] = useState(false);
   const [quiz, setQuiz] = useState(null);
   const [index, setIndex] = useState(0);
@@ -26,9 +26,7 @@ export default function Quizzes({ notify }) {
 
         const data = await api.getQuizzes();
 
-        const list = Array.isArray(data)
-          ? data
-          : data.quizzes || [];
+        const list = Array.isArray(data) ? data : data.quizzes || [];
 
         setQuizzes(list);
       } catch (err) {
@@ -82,7 +80,10 @@ export default function Quizzes({ notify }) {
     try {
       const response = await api.submitQuiz(
         quiz._id || quiz.id,
-        newAnswers.map((choice, i) => ({ questionId: quiz.questions[i]._id, answer: quiz.questions[i].options[choice] }))
+        newAnswers.map((choice, i) => ({
+          questionId: quiz.questions[i]._id,
+          answer: quiz.questions[i].options[choice],
+        })),
       );
 
       setResult({ ...response.result, total: response.result.totalQuestions });
@@ -95,7 +96,9 @@ export default function Quizzes({ notify }) {
       setAnswers(answers);
       setSelected(selected);
       notify?.("Could not save quiz. Please retry.", "error");
-    } finally { setSubmitting(false); }
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const resetQuiz = () => {
@@ -144,14 +147,9 @@ export default function Quizzes({ notify }) {
 
   // Quiz result
   if (result && quiz) {
-    const score =
-      result.score ??
-      result.correct ??
-      0;
+    const score = result.score ?? result.correct ?? 0;
 
-    const total =
-      result.total ??
-      quiz.questions.length;
+    const total = result.total ?? quiz.questions.length;
 
     return (
       <div className="result-screen panel">
@@ -159,34 +157,30 @@ export default function Quizzes({ notify }) {
           <Trophy size={30} />
         </div>
 
-        <div className="eyebrow">
-          QUIZ COMPLETE
-        </div>
+        <div className="eyebrow">QUIZ COMPLETE</div>
 
         <h1>
           {score}/{total}
         </h1>
 
         <h2>
-          {score >= total * 0.75
-            ? "Excellent work."
-            : "Keep practicing."}
+          {score >= total * 0.75 ? "Excellent work." : "Keep practicing."}
         </h2>
 
-        <p>
-          You answered {score} questions correctly.
-        </p>
+        <p>You answered {score} questions correctly.</p>
 
-        {result.xpEarned !== undefined && (
-          <p>
-            XP earned: +{result.xpEarned}
-          </p>
-        )}
+        {result.corrections?.map((item, i) => (
+          <div className="activity-row" key={i}>
+            <div>
+              <b>{item.question}</b>
+              <span>You chose {item.answer}</span>
+            </div>
+            <strong>{item.expected}</strong>
+          </div>
+        ))}
+        {result.xpEarned !== undefined && <p>XP earned: +{result.xpEarned}</p>}
 
-        <button
-          className="btn btn-primary"
-          onClick={resetQuiz}
-        >
+        <button className="btn btn-primary" onClick={resetQuiz}>
           <RotateCcw size={15} />
           <span>Back to quizzes</span>
         </button>
@@ -206,43 +200,29 @@ export default function Quizzes({ notify }) {
               QUESTION {index + 1} / {quiz.questions.length}
             </div>
 
-            <h1>
-              {quiz.title}
-            </h1>
+            <h1>{quiz.title}</h1>
           </div>
 
-          {quiz.xp && (
-            <span>
-              +{quiz.xp} XP
-            </span>
-          )}
+          {quiz.xp && <span>+{quiz.xp} XP</span>}
         </div>
 
         <div className="quiz-progress">
           <div
             style={{
-              width: `${
-                (index / quiz.questions.length) * 100
-              }%`
+              width: `${(index / quiz.questions.length) * 100}%`,
             }}
           />
         </div>
 
         <div className="question-card panel">
-          <h2>
-            {question.question}
-          </h2>
+          <h2>{question.question}</h2>
 
           <div className="option-list">
             {question.options.map((option, i) => (
               <button
                 key={i}
                 onClick={() => choose(i)}
-                className={
-                  selected === i
-                    ? "selected"
-                    : ""
-                }
+                className={selected === i ? "selected" : ""}
               >
                 <span className="option-letter">
                   {String.fromCharCode(65 + i)}
@@ -250,9 +230,7 @@ export default function Quizzes({ notify }) {
 
                 {option}
 
-                {selected === i && (
-                  <Check size={17} />
-                )}
+                {selected === i && <Check size={17} />}
               </button>
             ))}
           </div>
@@ -286,42 +264,28 @@ export default function Quizzes({ notify }) {
 
       <div className="quiz-types">
         {quizzes.map((item) => (
-          <div
-            className="quiz-type active"
-            key={item._id || item.id}
-          >
+          <div className="quiz-type active" key={item._id || item.id}>
             <div className="feature-icon">
               <Trophy size={20} />
             </div>
 
-            <span>
-              {item.level || "QUIZ"}
-            </span>
+            <span>{item.level || "QUIZ"}</span>
 
-            <h2>
-              {item.title}
-            </h2>
+            <h2>{item.title}</h2>
 
             <p>
-              {item.description ||
-                "Test your language skills with this quiz."}
+              {item.description || "Test your language skills with this quiz."}
             </p>
 
             <div className="quiz-meta">
               {item.questions?.length || 0} questions
-              {item.duration
-                ? ` · ~${item.duration} min`
-                : ""}
-              {item.xp
-                ? ` · +${item.xp} XP`
-                : ""}
+              {item.duration ? ` · ~${item.duration} min` : ""}
+              {item.xp ? ` · +${item.xp} XP` : ""}
             </div>
 
             <button
               className="btn btn-primary"
-              onClick={() =>
-                startQuiz(item._id || item.id)
-              }
+              onClick={() => startQuiz(item._id || item.id)}
             >
               <span>Start quiz</span>
               <ArrowRight size={15} />
@@ -333,9 +297,7 @@ export default function Quizzes({ notify }) {
       {quizzes.length === 0 && (
         <div className="panel">
           <h2>No quizzes available</h2>
-          <p>
-            No quizzes have been added to the database yet.
-          </p>
+          <p>No quizzes have been added to the database yet.</p>
         </div>
       )}
     </div>
