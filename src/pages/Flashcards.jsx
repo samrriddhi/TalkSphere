@@ -1,3 +1,4 @@
+import { useVoice } from "../useVoice";
 import React, { useState } from "react";
 import { ArrowLeft, ArrowRight, Check, RotateCw, X } from "lucide-react";
 import PageHeader from "../components/PageHeader";
@@ -7,6 +8,7 @@ import { deck } from "../data/mockData";
 export default function Flashcards({ notify }) {
   const [flipped, setFlipped] = useState(false);
   const { user, updateUser } = useAuth();
+  const voice = useVoice(user.learningLanguage);
   const vocabulary = deck(user.learningLanguage);
   const [saving, setSaving] = useState(false);
   const [queue, setQueue] = useState(() =>
@@ -76,9 +78,20 @@ export default function Flashcards({ notify }) {
           <div className="flashcard-face back">
             <span>ENGLISH</span>
             <h2>{card.translation}</h2>
-            <p>{card.pronunciation}</p>
+            <p>
+              {card.pronunciation === "Use audio"
+                ? card.category
+                : card.pronunciation}
+            </p>
           </div>
         </div>
+        <button
+          className="listen-button"
+          onClick={() => voice.play(card.word, 0.85)}
+        >
+          Listen to card
+        </button>
+        {voice.error && <p role="alert">{voice.error}</p>}
         <div className="flash-controls">
           <span>{queue.length} left</span>
           <div>

@@ -46,6 +46,22 @@ const spanish = [
   const [word, pronunciation] = pair.split("|");
   return { ...vocabulary[i], word, pronunciation, id: 101 + i };
 });
+import courses from "./courses.json" with { type: "json" };
+export function phrases(lang) {
+  const es = lang === "Spanish";
+  return courses.flatMap(([category, difficulty, ...rows], i) =>
+    rows.map((row, j) => ({
+      category,
+      difficulty,
+      id: (es ? 2000 : 1000) + 10 * i + j,
+      word: row[es ? 2 : 1],
+      translation: row[0],
+      pronunciation: "Use audio",
+    })),
+  );
+}
+vocabulary.push(...phrases("French"));
+spanish.push(...phrases("Spanish"));
 export function deck(lang) {
   return lang === "Spanish" ? spanish : vocabulary;
 }

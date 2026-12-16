@@ -35,7 +35,10 @@ const groups = [
   },
   {
     label: "Immersion",
-    items: [["/app/vr", "Conversation Lab", Headphones]],
+    items: [
+      ["/app/coach", "AI Coach", MessageCircle],
+      ["/app/vr", "Conversation Lab", Headphones],
+    ],
   },
   {
     label: "Insights",
@@ -80,9 +83,6 @@ export default function Sidebar({ open, onClose }) {
               >
                 <Icon size={17} />
                 <span>{label}</span>
-                {label === "Conversation Lab" && (
-                  <span className="nav-new">Live</span>
-                )}
               </NavLink>
             ))}
           </div>

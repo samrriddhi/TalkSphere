@@ -5,8 +5,9 @@ import { useAuth } from "../context/AuthContext";
 import { api } from "../services/api";
 
 export default function Quizzes({ notify }) {
-  const { refreshUser } = useAuth();
+  const { user, refreshUser } = useAuth();
   const [quizzes, setQuizzes] = useState([]);
+  const [course, courseChange] = useState("Both");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -28,7 +29,13 @@ export default function Quizzes({ notify }) {
 
         const list = Array.isArray(data) ? data : data.quizzes || [];
 
-        setQuizzes(list);
+        setQuizzes(
+          list.sort(
+            (a, b) =>
+              Number(b.language === user.learningLanguage) -
+              Number(a.language === user.learningLanguage),
+          ),
+        );
       } catch (err) {
         console.error("Failed to load quizzes:", err);
         setError(err.message || "Failed to load quizzes.");
@@ -262,36 +269,50 @@ export default function Quizzes({ notify }) {
         description="Short challenges that turn learning into active recall."
       />
 
-      <div className="quiz-types">
-        {quizzes.map((item) => (
-          <div className="quiz-type active" key={item._id || item.id}>
-            <div className="feature-icon">
-              <Trophy size={20} />
-            </div>
-
-            <span>{item.level || "QUIZ"}</span>
-
-            <h2>{item.title}</h2>
-
-            <p>
-              {item.description || "Test your language skills with this quiz."}
-            </p>
-
-            <div className="quiz-meta">
-              {item.questions?.length || 0} questions
-              {item.duration ? ` · ~${item.duration} min` : ""}
-              {item.xp ? ` · +${item.xp} XP` : ""}
-            </div>
-
-            <button
-              className="btn btn-primary"
-              onClick={() => startQuiz(item._id || item.id)}
-            >
-              <span>Start quiz</span>
-              <ArrowRight size={15} />
-            </button>
-          </div>
+      <div className="leader-tabs">
+        {["Both", "French", "Spanish"].map((c) => (
+          <button
+            key={c}
+            className={c === course ? "active" : ""}
+            onClick={() => courseChange(c)}
+          >
+            {c}
+          </button>
         ))}
+      </div>
+      <div className="quiz-types">
+        {quizzes
+          .filter((item) => course === "Both" || item.language === course)
+          .map((item) => (
+            <div className="quiz-type active" key={item._id || item.id}>
+              <div className="feature-icon">
+                <Trophy size={20} />
+              </div>
+
+              <span>{item.level || "QUIZ"}</span>
+
+              <h2>{item.title}</h2>
+
+              <p>
+                {item.description ||
+                  "Test your language skills with this quiz."}
+              </p>
+
+              <div className="quiz-meta">
+                {item.questions?.length || 0} questions
+                {item.duration ? ` · ~${item.duration} min` : ""}
+                {item.xp ? ` · +${item.xp} XP` : ""}
+              </div>
+
+              <button
+                className="btn btn-primary"
+                onClick={() => startQuiz(item._id || item.id)}
+              >
+                <span>Start quiz</span>
+                <ArrowRight size={15} />
+              </button>
+            </div>
+          ))}
       </div>
 
       {quizzes.length === 0 && (

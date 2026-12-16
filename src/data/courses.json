@@ -1,0 +1,218 @@
+[
+  [
+    "At the market",
+    "Beginner",
+    [
+      "How much is it?",
+      "C’est combien ?",
+      "¿Cuánto cuesta?"
+    ],
+    [
+      "I would like a kilo.",
+      "Je voudrais un kilo.",
+      "Quisiera un kilo."
+    ],
+    [
+      "Do you take cards?",
+      "Vous acceptez les cartes ?",
+      "¿Aceptan tarjetas?"
+    ],
+    [
+      "That’s all, thanks.",
+      "C’est tout, merci.",
+      "Eso es todo, gracias."
+    ]
+  ],
+  [
+    "Making plans",
+    "Beginner",
+    [
+      "Are you free tomorrow?",
+      "Tu es libre demain ?",
+      "¿Estás libre mañana?"
+    ],
+    [
+      "At what time?",
+      "À quelle heure ?",
+      "¿A qué hora?"
+    ],
+    [
+      "Let’s meet at six.",
+      "On se retrouve à six heures.",
+      "Quedamos a las seis."
+    ],
+    [
+      "See you tomorrow!",
+      "À demain !",
+      "¡Hasta mañana!"
+    ]
+  ],
+  [
+    "Finding your way",
+    "Beginner",
+    [
+      "Where is the station?",
+      "Où est la gare ?",
+      "¿Dónde está la estación?"
+    ],
+    [
+      "Go straight ahead.",
+      "Allez tout droit.",
+      "Siga recto."
+    ],
+    [
+      "Turn left.",
+      "Tournez à gauche.",
+      "Gire a la izquierda."
+    ],
+    [
+      "It’s near the park.",
+      "C’est près du parc.",
+      "Está cerca del parque."
+    ]
+  ],
+  [
+    "Hotel check-in",
+    "Intermediate",
+    [
+      "I have a reservation.",
+      "J’ai une réservation.",
+      "Tengo una reserva."
+    ],
+    [
+      "Is breakfast included?",
+      "Le petit déjeuner est compris ?",
+      "¿Está incluido el desayuno?"
+    ],
+    [
+      "Could I change rooms?",
+      "Puis-je changer de chambre ?",
+      "¿Podría cambiar de habitación?"
+    ],
+    [
+      "The key doesn’t work.",
+      "La clé ne fonctionne pas.",
+      "La llave no funciona."
+    ]
+  ],
+  [
+    "Missed connections",
+    "Intermediate",
+    [
+      "I missed my train.",
+      "J’ai raté mon train.",
+      "He perdido el tren."
+    ],
+    [
+      "Which platform is it?",
+      "C’est quel quai ?",
+      "¿En qué andén es?"
+    ],
+    [
+      "Can I exchange my ticket?",
+      "Puis-je échanger mon billet ?",
+      "¿Puedo cambiar mi billete?"
+    ],
+    [
+      "How long is the delay?",
+      "Quel est le retard prévu ?",
+      "¿Cuánto retraso hay?"
+    ]
+  ],
+  [
+    "Telling a story",
+    "Intermediate",
+    [
+      "It was raining when I left.",
+      "Il pleuvait quand je suis parti.",
+      "Llovía cuando salí."
+    ],
+    [
+      "Suddenly I heard a noise.",
+      "Soudain, j’ai entendu un bruit.",
+      "De repente oí un ruido."
+    ],
+    [
+      "I had forgotten my keys.",
+      "J’avais oublié mes clés.",
+      "Había olvidado mis llaves."
+    ],
+    [
+      "Luckily a friend arrived.",
+      "Heureusement, un ami est arrivé.",
+      "Por suerte llegó un amigo."
+    ]
+  ],
+  [
+    "Polite negotiation",
+    "Advanced",
+    [
+      "Would a discount be possible?",
+      "Serait-il possible d’obtenir une réduction ?",
+      "¿Sería posible obtener un descuento?"
+    ],
+    [
+      "That depends on the terms.",
+      "Cela dépend des conditions.",
+      "Eso depende de las condiciones."
+    ],
+    [
+      "I would prefer to wait.",
+      "Je préférerais attendre.",
+      "Preferiría esperar."
+    ],
+    [
+      "Let’s find a compromise.",
+      "Trouvons un compromis.",
+      "Busquemos un acuerdo."
+    ]
+  ],
+  [
+    "Expressing doubt",
+    "Advanced",
+    [
+      "I doubt that it’s true.",
+      "Je doute que ce soit vrai.",
+      "Dudo que sea verdad."
+    ],
+    [
+      "Although it seems easy…",
+      "Bien que cela semble facile…",
+      "Aunque parezca fácil…"
+    ],
+    [
+      "We need to check.",
+      "Il faut que nous vérifiions.",
+      "Hace falta que lo comprobemos."
+    ],
+    [
+      "I hope you’re right.",
+      "J’espère que tu as raison.",
+      "Espero que tengas razón."
+    ]
+  ],
+  [
+    "Debating ideas",
+    "Advanced",
+    [
+      "As far as I know…",
+      "À ma connaissance…",
+      "Que yo sepa…"
+    ],
+    [
+      "I see your point.",
+      "Je comprends ton point de vue.",
+      "Entiendo tu punto de vista."
+    ],
+    [
+      "However, there’s a risk.",
+      "Toutefois, il y a un risque.",
+      "Sin embargo, hay un riesgo."
+    ],
+    [
+      "If I were you, I’d reconsider.",
+      "À ta place, je changerais d’avis.",
+      "Yo que tú, me lo pensaría de nuevo."
+    ]
+  ]
+]

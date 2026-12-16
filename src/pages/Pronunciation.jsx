@@ -1,68 +1,26 @@
-import React, { useRef, useState } from "react";
+import { phrases as practice } from "../data/mockData";
+import Recorder from "../components/Recorder";
+import React, { useState } from "react";
 import { Mic, Mic2, RotateCcw, Volume2 } from "lucide-react";
 import { match } from "../data/match";
-import { cafe, locale } from "../data/cafe";
+import { useVoice } from "../useVoice";
+import { cafe } from "../data/cafe";
 import { useAuth } from "../context/AuthContext";
 import PageHeader from "../components/PageHeader";
 
 export default function Pronunciation({ notify }) {
-  const [listening, setListening] = useState(false);
-  const [result, setResult] = useState("");
-  const recognitionRef = useRef(null);
   const { user } = useAuth();
   const lang = user.learningLanguage;
+  const [result, setResult] = useState("");
+  const [recording, setRecording] = useState(false);
+  const voice = useVoice(lang, setResult);
+  const { listening, start } = voice;
   const [index, next] = useState(0);
-  const phrases = cafe(lang).filter((_, i) => i % 2);
+  const phrases = cafe(lang)
+    .filter((_, i) => i % 2)
+    .concat(practice(lang).map((v) => ({ text: v.word, hint: v.translation })));
   const target = phrases[index].text;
-  React.useEffect(
-    () => () => {
-      recognitionRef.current?.abort();
-    },
-    [],
-  );
-
-  const speak = () => {
-    if ("speechSynthesis" in window) {
-      const utter = new SpeechSynthesisUtterance(target);
-      utter.lang = locale(lang);
-      window.speechSynthesis.speak(utter);
-    } else
-      notify?.("Speech synthesis is not supported in this browser.", "error");
-  };
-
-  const start = () => {
-    const SpeechRecognition =
-      window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SpeechRecognition) {
-      notify?.(
-        "Speech recognition is not supported here. Try Chrome or Edge.",
-        "error",
-      );
-      return;
-    }
-    const recognition = new SpeechRecognition();
-    recognition.lang = locale(lang);
-    recognition.interimResults = false;
-    recognition.onstart = () => setListening(true);
-    recognition.onend = () => setListening(false);
-    recognition.onerror = () => {
-      setListening(false);
-      notify?.("Microphone recognition could not start.", "error");
-    };
-    recognition.onresult = (event) => {
-      const text = event.results[0][0].transcript;
-      setResult(text);
-    };
-    recognitionRef.current = recognition;
-    try {
-      setListening(true);
-      recognition.start();
-    } catch {
-      setListening(false);
-      notify("Could not start microphone", "error");
-    }
-  };
-
+  const speak = () => voice.play(target);
   return (
     <div>
       <PageHeader
@@ -72,11 +30,13 @@ export default function Pronunciation({ notify }) {
       />
       <div className="pronunciation-layout">
         <div className="pronunciation-card panel">
-          <div className="eyebrow">TARGET PHRASE</div>
+          <div className="eyebrow">
+            TARGET PHRASE · {index + 1}/{phrases.length}
+          </div>
           <h2>“{target}”</h2>
           <p>{phrases[index].hint}</p>
           <button
-            disabled={listening}
+            disabled={listening || recording}
             className="btn btn-ghost"
             onClick={() => {
               next((index + 1) % phrases.length);
@@ -86,28 +46,41 @@ export default function Pronunciation({ notify }) {
             Next phrase
           </button>
           <button
-            disabled={listening}
+            disabled={listening || recording}
             className="listen-button"
             onClick={speak}
           >
             <Volume2 size={18} /> Listen
           </button>
+          <button
+            className="listen-button"
+            disabled={listening || recording}
+            onClick={() => voice.play(target, 0.65)}
+          >
+            Slow playback
+          </button>
           <div className="mic-zone">
+            {voice.error && <p role="alert">{voice.error}</p>}
             <div className={`mic-orb ${listening ? "listening" : ""}`}>
               <Mic2 size={32} />
             </div>
             <button
               className="btn btn-primary"
-              disabled={listening}
+              disabled={recording}
               onClick={start}
             >
               <Mic size={16} />
-              <span>{listening ? "Listening..." : "Start speaking"}</span>
+              <span>{listening ? "Stop listening" : "Start speaking"}</span>
             </button>
             <small>
               Your browser may send audio to its recognition service. You can
               also type what you hear.
             </small>
+            <Recorder
+              key={index}
+              disabled={listening}
+              onRecording={setRecording}
+            />
             <form
               className="search-box"
               onSubmit={(e) => {
@@ -122,7 +95,10 @@ export default function Pronunciation({ notify }) {
                 maxLength={200}
                 placeholder="Type the phrase"
               />
-              <button className="text-link-button" disabled={listening}>
+              <button
+                className="text-link-button"
+                disabled={listening || recording}
+              >
                 Check
               </button>
             </form>
@@ -137,6 +113,22 @@ export default function Pronunciation({ notify }) {
                 <span>%</span>
               </div>
               <h3>Word match</h3>
+              <div>
+                {target.split(" ").map((word, i) => (
+                  <span
+                    key={i}
+                    style={{
+                      color:
+                        match(word, result.split(/\s+/)[i] || "") === 100
+                          ? "#61efd4"
+                          : "#ffbd87",
+                    }}
+                  >
+                    {word}{" "}
+                  </span>
+                ))}
+              </div>
+              <small>Orange words differ at this position.</small>
               <p className="recognized">“{result}”</p>
               <p>
                 Compare the words and their order. This score does not measure

@@ -12,6 +12,7 @@ export default function Lessons() {
 
   const [completed, setCompleted] = useState([]);
   const [lessons, setLessons] = useState([]);
+  const [course, courseChange] = useState("Both");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -38,6 +39,7 @@ export default function Lessons() {
 
   const filtered = lessons.filter(
     (lesson) =>
+      (course === "Both" || lesson.language === course) &&
       (level === "All" || lesson.level === level) &&
       [lesson.title, lesson.description, lesson.language]
         .join(" ")
@@ -53,6 +55,17 @@ export default function Lessons() {
         description="Short, practical lessons designed around real conversations."
       />
 
+      <div className="leader-tabs">
+        {["Both", "French", "Spanish"].map((c) => (
+          <button
+            key={c}
+            className={c === course ? "active" : ""}
+            onClick={() => courseChange(c)}
+          >
+            {c}
+          </button>
+        ))}
+      </div>
       <div className="toolbar">
         <div className="search-box large">
           <Search size={16} />

@@ -1,0 +1,125 @@
+.coach {
+  max-width: 900px;
+  margin: auto;
+}
+.coach-tabs {
+  flex-wrap: wrap;
+}
+.coach .turns {
+  max-height: 48vh;
+  min-height: 220px;
+  overflow: auto;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  padding: 12px 8px;
+}
+.coach .mine,
+.coach .reply {
+  max-width: 85%;
+  width: fit-content;
+  padding: 14px 18px;
+  border-radius: 18px;
+  background: #122539;
+  margin: 12px 0;
+}
+.coach .mine {
+  background: #154458;
+  margin-left: auto;
+}
+.coach summary,
+.coach b {
+  color: var(--cyan);
+  font-size: 13px;
+}
+.coach summary {
+  cursor: pointer;
+}
+.coach form {
+  display: flex;
+  gap: 8px;
+  margin: 18px 0 10px;
+}
+.coach input {
+  background: #06111e;
+  color: white;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px;
+  min-width: 0;
+  flex: 1;
+}
+.coach small,
+.coach .turns > div > p {
+  color: #9db7cc;
+}
+.coach .panel-head {
+  gap: 15px;
+}
+.coach .reply p {
+  margin: 12px 0;
+}
+.coach button:disabled {
+  opacity: 0.6;
+}
+.coach [role="alert"],
+.mic-zone [role="alert"] {
+  color: #ffc28a;
+}
+.coach .btn {
+  white-space: normal;
+  height: auto;
+}
+.coach-tabs {
+  margin-bottom: 16px;
+}
+.flashcard-face h2 {
+  font-size: clamp(20px, 4vw, 38px);
+  padding-inline: 12px;
+  overflow-wrap: anywhere;
+}
+.filter-tabs.scroll {
+  max-width: 100%;
+  overflow: auto;
+  flex-shrink: 1;
+  min-width: 0;
+}
+.filter-tabs.scroll button {
+  flex: none;
+}
+.toolbar .search-box.large {
+  flex-shrink: 0;
+}
+.vr-scene canvas {
+  max-width: 100%;
+}
+@media (max-width: 650px) {
+  .toolbar .search-box.large {
+    width: 100%;
+  }
+  .toolbar {
+    flex-wrap: wrap;
+  }
+  .flashcard-face h2 {
+    font-size: 22px;
+  }
+}
+.recorder {
+  display: grid;
+  justify-items: center;
+  gap: 9px;
+  max-width: 100%;
+  padding: 12px 0;
+}
+.recorder audio {
+  max-width: 100%;
+  width: 245px;
+}
+.mic-zone {
+  height: auto;
+}
+.quiz-type h2 {
+  overflow-wrap: anywhere;
+}
+.quiz-type {
+  min-width: 0;
+}

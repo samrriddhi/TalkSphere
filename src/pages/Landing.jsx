@@ -32,7 +32,7 @@ const features = [
   ],
   [
     "Conversation Lab",
-    "Order a meal in Paris or Madrid and hear each line.",
+    "Order a meal in Paris or Madrid in standard, 3D or headset mode.",
     Headphones,
   ],
   [
@@ -40,7 +40,11 @@ const features = [
     "See your growth, streaks, XP and learning activity at a glance.",
     BarChart3,
   ],
-  ["Gamification", "Earn XP, levels and momentum as you keep showing up.", Zap],
+  [
+    "Local AI Coach",
+    "Practice a hotel check-in, book train tickets or chat about hobbies.",
+    Zap,
+  ],
 ];
 
 function BookOpenIcon(props) {

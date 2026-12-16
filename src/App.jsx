@@ -11,6 +11,7 @@ import LessonDetails from "./pages/LessonDetails";
 import Vocabulary from "./pages/Vocabulary";
 import Flashcards from "./pages/Flashcards";
 import Quizzes from "./pages/Quizzes";
+import Coach from "./pages/Coach";
 import Pronunciation from "./pages/Pronunciation";
 import VRExperience from "./pages/VRExperience";
 import Progress from "./pages/Progress";
@@ -80,6 +81,7 @@ function AppRoutes() {
             path="pronunciation"
             element={<Pronunciation notify={notify} />}
           />
+          <Route path="coach" element={<Coach />} />
           <Route path="vr" element={<VRExperience notify={notify} />} />
           <Route path="progress" element={<Progress />} />
           <Route path="leaderboard" element={<Leaderboard />} />
