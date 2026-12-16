@@ -16,6 +16,7 @@ import { useAuth } from "../context/AuthContext";
 import { Link } from "react-router-dom";
 import PageHeader from "../components/PageHeader";
 
+const DiningRoom = React.lazy(() => import("../components/DiningRoom"));
 function Scene() {
   const canvasRef = useRef(null);
 
@@ -137,6 +138,8 @@ function Scene() {
 }
 
 export default function VRExperience({ notify }) {
+  const [room, setRoom] = useState(false),
+    [feedback, hint] = useState("");
   const [step, setStep] = useState(0);
   const { user } = useAuth();
   const [full, setFull] = useState(false),
@@ -154,7 +157,25 @@ export default function VRExperience({ notify }) {
       "Order water",
       "Ask for the bill",
     ];
+  const options =
+    step === 5
+      ? []
+      : [step, (step + 1) % 5, (step + 3) % 5].sort((a, b) =>
+          lines[2 * a + 1].text.localeCompare(lines[2 * b + 1].text),
+        );
+  function pick(i) {
+    if (i === step) {
+      listen(lines[2 * i + 1].text);
+      hint("");
+      setStep(step + 1);
+    } else {
+      miss(misses + 1);
+      hint("Retry · " + goals[step]);
+      notify(lines[2 * i + 1].hint + " Try again.", "error");
+    }
+  }
   function reset() {
+    hint("");
     setStep(0);
     miss(0);
   }
@@ -179,7 +200,27 @@ export default function VRExperience({ notify }) {
       />
       <div className="vr-workspace">
         <div className="vr-scene">
-          <Scene />
+          {room ? (
+            <React.Suspense fallback={<p>Loading dining room…</p>}>
+              <DiningRoom
+                close={() => setRoom(false)}
+                items={[
+                  line.text,
+                  ...(step < 5
+                    ? options.map((i) => lines[i * 2 + 1].text)
+                    : ["Play again", "", ""]),
+                  feedback || goals[step] || "Dinner complete",
+                ]}
+                select={(i) => {
+                  if (i === 0 || i === 4) listen(line.text);
+                  else if (step === 5) reset();
+                  else pick(options[i - 1]);
+                }}
+              />
+            </React.Suspense>
+          ) : (
+            <Scene />
+          )}
           <div className="vr-overlay top-right">
             <button aria-label="Toggle focus" onClick={() => setFull(!full)}>
               <Maximize2 size={16} />
@@ -190,6 +231,11 @@ export default function VRExperience({ notify }) {
           </div>
         </div>
         <aside className="vr-panel">
+          {!room && (
+            <button className="btn btn-primary" onClick={() => setRoom(true)}>
+              3D dining room · VR
+            </button>
+          )}
           <div className="leader-tabs">
             {["French", "Spanish"].map((l) => (
               <button
@@ -224,38 +270,23 @@ export default function VRExperience({ notify }) {
             </div>
             {step < 5 ? (
               <div className="dialogue-options">
-                {[step, (step + 1) % 5, (step + 3) % 5]
-                  .sort((a, b) =>
-                    lines[2 * a + 1].text.localeCompare(lines[2 * b + 1].text),
-                  )
-                  .map((i) => {
-                    const reply = lines[i * 2 + 1];
-                    return (
-                      <button
-                        key={i}
-                        onClick={() => {
-                          if (i === step) {
-                            listen(reply.text);
-                            setStep(step + 1);
-                          } else {
-                            miss(misses + 1);
-                            notify(reply.hint + " Try again.", "error");
-                          }
-                        }}
-                      >
-                        <span>
-                          {reply.text}
-                          {hints && (
-                            <>
-                              <br />
-                              <small>{reply.hint}</small>
-                            </>
-                          )}
-                        </span>
-                        <ChevronRight size={15} />
-                      </button>
-                    );
-                  })}
+                {options.map((i) => {
+                  const reply = lines[i * 2 + 1];
+                  return (
+                    <button key={i} onClick={() => pick(i)}>
+                      <span>
+                        {reply.text}
+                        {hints && (
+                          <>
+                            <br />
+                            <small>{reply.hint}</small>
+                          </>
+                        )}
+                      </span>
+                      <ChevronRight size={15} />
+                    </button>
+                  );
+                })}
               </div>
             ) : (
               <>

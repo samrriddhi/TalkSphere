@@ -1,5 +1,6 @@
 const API_BASE =
-  import.meta.env.VITE_API_URL || "http://localhost:5000/api";
+  import.meta.env.VITE_API_URL ||
+  (import.meta.env.PROD ? "/api" : "http://127.0.0.1:5000/api");
 
 async function request(path, options = {}) {
   const token = localStorage.getItem("token");
@@ -9,8 +10,8 @@ async function request(path, options = {}) {
     headers: {
       "Content-Type": "application/json",
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      ...(options.headers || {})
-    }
+      ...(options.headers || {}),
+    },
   });
 
   const data = await response.json();
@@ -31,40 +32,37 @@ export const api = {
   register: (userData) =>
     request("/auth/register", {
       method: "POST",
-      body: JSON.stringify(userData)
+      body: JSON.stringify(userData),
     }),
 
   login: (credentials) =>
     request("/auth/login", {
       method: "POST",
-      body: JSON.stringify(credentials)
+      body: JSON.stringify(credentials),
     }),
 
-  getCurrentUser: () =>
-    request("/users/me"),
+  getCurrentUser: () => request("/users/me"),
 
-  updateCurrentUser: (patch) => request("/users/me", { method: "PATCH", body: JSON.stringify(patch) }),
+  updateCurrentUser: (patch) =>
+    request("/users/me", { method: "PATCH", body: JSON.stringify(patch) }),
 
   // Lessons
-  getLessons: () =>
-    request("/lessons"),
+  getLessons: () => request("/lessons"),
 
-  getLessonById: (id) =>
-    request(`/lessons/${id}`),
+  getLessonById: (id) => request(`/lessons/${id}`),
 
   getProgress: () => request("/progress/me"),
-  completeLesson: (id) => request(`/progress/lessons/${id}/complete`, { method: "POST" }),
+  completeLesson: (id) =>
+    request(`/progress/lessons/${id}/complete`, { method: "POST" }),
 
   // Quizzes
-  getQuizzes: () =>
-    request("/quizzes"),
+  getQuizzes: () => request("/quizzes"),
 
-  getQuizById: (id) =>
-    request(`/quizzes/${id}`),
+  getQuizById: (id) => request(`/quizzes/${id}`),
 
   submitQuiz: (id, answers) =>
     request(`/quizzes/${id}/submit`, {
       method: "POST",
-      body: JSON.stringify({ answers })
-    })
+      body: JSON.stringify({ answers }),
+    }),
 };
