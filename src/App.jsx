@@ -47,18 +47,39 @@ function AppRoutes() {
     <>
       <ScrollToTop />
       <Routes>
+        <Route
+          path="/restaurant"
+          element={
+            <main style={{ padding: "3vw" }}>
+              <VRExperience notify={notify} />
+            </main>
+          }
+        />
         <Route path="/" element={<Landing />} />
         <Route path="/login" element={<Login notify={notify} />} />
         <Route path="/register" element={<Register notify={notify} />} />
-        <Route path="/app" element={<ProtectedRoute><AppLayout /></ProtectedRoute>}>
+        <Route
+          path="/app"
+          element={
+            <ProtectedRoute>
+              <AppLayout />
+            </ProtectedRoute>
+          }
+        >
           <Route index element={<Dashboard notify={notify} />} />
           <Route path="learn" element={<Learn />} />
           <Route path="lessons" element={<Lessons />} />
-          <Route path="lessons/:id" element={<LessonDetails notify={notify} />} />
+          <Route
+            path="lessons/:id"
+            element={<LessonDetails notify={notify} />}
+          />
           <Route path="vocabulary" element={<Vocabulary notify={notify} />} />
           <Route path="flashcards" element={<Flashcards notify={notify} />} />
           <Route path="quizzes" element={<Quizzes notify={notify} />} />
-          <Route path="pronunciation" element={<Pronunciation notify={notify} />} />
+          <Route
+            path="pronunciation"
+            element={<Pronunciation notify={notify} />}
+          />
           <Route path="vr" element={<VRExperience notify={notify} />} />
           <Route path="progress" element={<Progress />} />
           <Route path="leaderboard" element={<Leaderboard />} />
@@ -67,7 +88,11 @@ function AppRoutes() {
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
-      {toast && <div className={`toast ${toast.type}`}>{toast.message}</div>}
+      {toast && (
+        <div role="status" className={`toast ${toast.type}`}>
+          {toast.message}
+        </div>
+      )}
     </>
   );
 }

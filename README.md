@@ -2,8 +2,10 @@
 
 A language-learning platform combining structured lessons, quizzes, vocabulary review and an experimental immersive restaurant scenario.
 
-## Phase 1
-React + Vite frontend, Express REST API, MongoDB persistence, JWT authentication and bcrypt password hashing. French and Spanish seeded lessons and quizzes; French vocabulary and flashcards. Browser speech synthesis is used for phrase playback. No paid API keys required.
+## Learning loop
+React and Vite frontend, Express API and MongoDB. Choose French or Spanish and follow three lessons and quizzes per course. Review missed answers after submission. Switch courses in Settings. Each course has 12 flashcards with independent saved progress. Missed cards return at the end of the queue.
+
+Try /restaurant without an account. Choose Paris or Madrid, turn translations off for a challenge and complete five tasks. Practice the same replies in Pronunciation with speech recognition or typed input. Speech recognition depends on browser support and may use a remote service. Word matching measures transcript similarity, not accent.
 
 ## Local setup
 Install Node.js 22 or newer and MongoDB Community Server. Start MongoDB locally.
@@ -15,7 +17,7 @@ npm ci
 Copy .env.example to .env. In a second terminal:
 ```sh
 cd server
-npm install
+npm ci
 ```
 Copy server/.env.example to server/.env. Replace JWT_SECRET with a unique random secret (at least 32 characters), for example generated with:
 ```sh
@@ -41,5 +43,8 @@ Open http://localhost:5173. The API runs at http://localhost:5000.
 5. Check dashboard and progress history.
 6. Edit your profile and preferences, then sign out and back in to check persistence.
 
-## Current limitations
-Runtime verification is pending. The restaurant is a desktop prototype, not actual WebXR or AI conversation. Streaks, leaderboard, pronunciation assessment and notification delivery are not verified Phase 1 features. Vocabulary catalogue is static French content. Daily XP uses UTC. Quiz retakes may earn XP; lesson completion and user XP updates are separate database writes, not a transaction. Do not use example secrets in production.
+## Verification
+Run node --test learning.test.js and npm run build from the root. For a browser smoke test, follow the demonstration above, opt in under Settings, verify the leaderboard reflects your XP and opt out again. Try /restaurant at phone width in focus mode.
+
+## Scoring and scope
+Lessons award 50 XP once. Quiz attempts earn their percentage in XP, including retakes. The 50 XP daily goal resets at midnight UTC. Consecutive days with lesson completions or quiz submissions count toward a streak through today or yesterday. Rankings show up to 50 opted-in usernames with positive XP and their levels to signed-in users. Activity and XP are separate database writes. The restaurant is a scripted browser exercise with no headset requirement. Reminders appear on the dashboard only.

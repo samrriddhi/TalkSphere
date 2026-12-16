@@ -1,46 +1,44 @@
 const Lesson = require("../models/Lesson");
 
 const getLessons = async (req, res) => {
-    try {
-        const lessons = await Lesson.find().sort({ createdAt: -1 });
+  try {
+    const lessons = await Lesson.find().sort({ createdAt: 1, _id: 1 });
 
-        res.status(200).json({
-            lessons
-        });
+    res.status(200).json({
+      lessons,
+    });
+  } catch (error) {
+    console.error("Get lessons error:", error);
 
-    } catch (error) {
-        console.error("Get lessons error:", error);
-
-        res.status(500).json({
-            message: "Server error"
-        });
-    }
+    res.status(500).json({
+      message: "Server error",
+    });
+  }
 };
 
 const getLessonById = async (req, res) => {
-    try {
-        const lesson = await Lesson.findById(req.params.id);
+  try {
+    const lesson = await Lesson.findById(req.params.id);
 
-        if (!lesson) {
-            return res.status(404).json({
-                message: "Lesson not found"
-            });
-        }
-
-        res.status(200).json({
-            lesson
-        });
-
-    } catch (error) {
-        console.error("Get lesson error:", error);
-
-        res.status(500).json({
-            message: "Server error"
-        });
+    if (!lesson) {
+      return res.status(404).json({
+        message: "Lesson not found",
+      });
     }
+
+    res.status(200).json({
+      lesson,
+    });
+  } catch (error) {
+    console.error("Get lesson error:", error);
+
+    res.status(500).json({
+      message: "Server error",
+    });
+  }
 };
 
 module.exports = {
-    getLessons,
-    getLessonById
+  getLessons,
+  getLessonById,
 };
